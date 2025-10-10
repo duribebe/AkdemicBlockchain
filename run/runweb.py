@@ -3,12 +3,13 @@ import json
 import cherrypy
 import os
 from dotenv import load_dotenv
+from libs.service import certificate_service
 from libs import certificate_generator
-
 
 class ApiServer(object):
     def __init__(self):
         self.certificate_generator = certificate_generator.CertificateGenerator(os.getenv("NETWORK"))
+        self.certificate_service = certificate_service.CertificateService()
 
     def jsonify_error(status, message, traceback, version):
         return json.dumps(
