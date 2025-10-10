@@ -102,7 +102,7 @@ async function showData() {
   loadLocalizedData();
   $('#academicProgram').html(data.permitteeRepresentation.academicProgram || '/');
 
-  const issueDate = formatLocalTime(data.permitteeRepresentation.emmisionDate)
+  const issueDate = formatLocalTime(data.permitteeRepresentation.emissionDate)
   $('#issueDate').html(issueDate);
 
   const graduationDate  = formatLocalTime(data.permitteeRepresentation.graduationDate)
@@ -415,7 +415,7 @@ async function generatePdf() {
   doc.end();
   stream.on('finish', function () {
     const blob = stream.toBlob('application/pdf');
-    const d = data.permitteeRepresentation.emmisionDate;
+    const d = data.permitteeRepresentation.emissionDate;
     const datestring = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const fileName = `${datestring} ${data.permitteeRepresentation?.studentCode}.pdf`;
     
@@ -595,7 +595,7 @@ async function imageToBase64(url) {
 //   stream.on('finish', function () {
 //     // get a blob you can do whatever you like with
 //     const blob = stream.toBlob('application/pdf');
-//     const d = data.permitteeRepresentation.emmisionDate;
+//     const d = data.permitteeRepresentation.emissionDate;
 //     const datestring = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
 
 //     const fileName = `${datestring} ${data.permitteeRepresentation.patientName}.pdf`;

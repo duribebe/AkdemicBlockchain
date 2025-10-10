@@ -32,7 +32,7 @@ class CertificateGenerator:
             student_code = certificate_metadata["student_code"],
             id_document_hash = certificate_metadata["id_document_hash"],
             degree_program = certificate_metadata["degree_program"],
-            emmission_time = datetime.fromtimestamp(certificate_metadata["emmision_time"] / 1000, tz=timezone.utc),
+            emission_time = datetime.fromtimestamp(certificate_metadata["emission_time"] / 1000, tz=timezone.utc),
             graduation_date = datetime.fromtimestamp(certificate_metadata["graduation_date"] / 1000, tz=timezone.utc),
             diploma_number = certificate_metadata["diploma_number"],
             academic_degree = certificate_metadata["academic_degree"],

@@ -11,7 +11,7 @@ class PermitteeRepresentations:
     student_code: str
     id_document_hash: str
     degree_program: str
-    emmission_time: datetime
+    emission_time: datetime
     graduation_date: datetime
     diploma_number: int
     academic_degree: str
@@ -29,11 +29,11 @@ class PermitteeRepresentations:
         if not re.fullmatch(r"[A-Z0-9-]+", self.student_code):
             raise ValueError("Student code does not use required format")
         min_time = datetime(2000, 1, 1, tzinfo=timezone.utc)
-        if self.emmission_time < min_time:
+        if self.emission_time < min_time:
             raise ValueError("Issue date is too early (before year 2000)")
 
     def get_full_serialization(self) -> str:
-        iso_emmision_date = self.emmission_time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        iso_emission_date = self.emission_time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         iso_graduation_date = self.graduation_date.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         return "|".join([
             self.network.namespace_prefix + self.namespace_suffix,
@@ -41,7 +41,7 @@ class PermitteeRepresentations:
             self.student_code,
             self.id_document_hash,
             self.degree_program,
-            iso_emmision_date,
+            iso_emission_date,
             iso_graduation_date,
             str(self.diploma_number),
             self.academic_degree,
@@ -57,7 +57,7 @@ class PermitteeRepresentations:
             self.student_code,
             self.id_document_hash,
             self.degree_program,
-            str(int(self.emmission_time.timestamp() * 1000)),
+            str(int(self.emission_time.timestamp() * 1000)),
             str(int(self.graduation_date.timestamp() * 1000)),
             str(self.diploma_number),
             self.academic_degree,
