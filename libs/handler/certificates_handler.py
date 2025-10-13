@@ -20,16 +20,16 @@ class CertificatesHandler(BaseHandler):
     @cherrypy.tools.json_in()
     def create(self):
         try:
-            body = self.get_request_body()
+            certificate_metadata = self.get_request_body()
             mnemonic = 'wrong outside clever wagon father insane boy junk punch duck drift cupboard'
             university_code = 41
-            
             certificate_url = self.generate(
                 permittee_mnemonic=mnemonic,
                 university_code=university_code,
-                certificate_metadata=body
+                certificate_metadata=certificate_metadata
             )
-            
+            certificate_metadata["url"] = certificate_url 
+            self.certificate_service.create(certificate_metadata)
             return self.success_response({
                 "certificate_link": certificate_url
             }, "Certificate created successfully")

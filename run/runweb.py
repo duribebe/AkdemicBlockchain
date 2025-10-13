@@ -4,10 +4,12 @@ import cherrypy
 import os
 from dotenv import load_dotenv
 from libs.handler.certificates_handler import CertificatesHandler
+from libs.handler.institutions_handler import InstitutionsHandler
 
 class ApiServer(object):
     def __init__(self):
         self.certificates = CertificatesHandler(os.getenv("NETWORK"))
+        self.institutions = InstitutionsHandler()
 
     def jsonify_error(status, message, traceback, version):
         return json.dumps(

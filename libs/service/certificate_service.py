@@ -4,9 +4,9 @@ class CertificateService:
     def __init__(self):
         self.certificate_dao = CertificateDAO()
     
-    def create_certificate(self, data):
-        if self.certificate_dao.exists({"name": data["name"], "user_id": data["user_id"]}):
-            raise ValueError("Certificate already exists")
+    def create(self, data):
+        if self.certificate_dao.exists({"url": data["url"]}):
+            return False
         return self.certificate_dao.create(data)
     
     def get_active_certificates(self, user_id):
