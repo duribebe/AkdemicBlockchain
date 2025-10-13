@@ -3,13 +3,11 @@ import json
 import cherrypy
 import os
 from dotenv import load_dotenv
-from libs.service import certificate_service
-from libs import certificate_generator
+from libs.handler.certificates_handler import CertificatesHandler
 
 class ApiServer(object):
     def __init__(self):
-        self.certificate_generator = certificate_generator.CertificateGenerator(os.getenv("NETWORK"))
-        self.certificate_service = certificate_service.CertificateService()
+        self.certificates = CertificatesHandler(os.getenv("NETWORK"))
 
     def jsonify_error(status, message, traceback, version):
         return json.dumps(
@@ -45,26 +43,15 @@ class ApiServer(object):
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     def index(self):
-        return "Enchufate x Genobank.io API"
-    
-    @cherrypy.expose
-    @cherrypy.config(**{"tools.CORS.on": True})
-    @cherrypy.tools.allow(methods=["POST"])
-    @cherrypy.tools.json_out()
-    @cherrypy.tools.json_in()
-    def create_certificate(self):
-        try:
-            body = cherrypy.request.json
-            mnemonic = 'wrong outside clever wagon father insane boy junk punch duck drift cupboard'
-            university_code = 41
-            certificate_url = self.certificate_generator.generate(
-                permittee_mnemonic=mnemonic,
-                university_code=university_code,
-                certificate_metadata=body
-            )
-            return {"certificate_link": certificate_url}
-        except:
-            raise
+        return json.dumps({
+            "api": "Enchufate x Genobank.io API",
+            "version": "2.0",
+            "endpoints": {
+                "certificates": "/certificates/[create|delete|get|list]",
+                "institutions": "/institutions/[create|delete|update|list]",
+                "students": "/students/[create|delete|update|get|list]"
+            }
+        })
 
 
 class AppServerManager(object):

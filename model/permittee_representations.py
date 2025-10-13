@@ -33,7 +33,7 @@ class PermitteeRepresentations:
             raise ValueError("Issue date is too early (before year 2000)")
 
     def get_full_serialization(self) -> str:
-        iso_emmision_date = self.emmission_time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        iso_emission_date = self.emmission_time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         iso_graduation_date = self.graduation_date.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         return "|".join([
             self.network.namespace_prefix + self.namespace_suffix,
@@ -41,7 +41,7 @@ class PermitteeRepresentations:
             self.student_code,
             self.id_document_hash,
             self.degree_program,
-            iso_emmision_date,
+            iso_emission_date,
             iso_graduation_date,
             str(self.diploma_number),
             self.academic_degree,
