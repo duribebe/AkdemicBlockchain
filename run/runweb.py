@@ -3,12 +3,15 @@ import json
 import cherrypy
 import os
 from dotenv import load_dotenv
-from libs import certificate_generator
-
+from libs.handler.certificates_handler import CertificatesHandler
+from libs.handler.institutions_handler import InstitutionsHandler
+from libs.handler.students_handler import StudentsHandler
 
 class ApiServer(object):
     def __init__(self):
-        self.certificate_generator = certificate_generator.CertificateGenerator(os.getenv("NETWORK"))
+        self.certificates = CertificatesHandler(os.getenv("NETWORK"))
+        self.institutions = InstitutionsHandler()
+        self.students = StudentsHandler()
 
     def jsonify_error(status, message, traceback, version):
         return json.dumps(
@@ -20,7 +23,7 @@ class ApiServer(object):
 
     _cp_config = {"error_page.default": jsonify_error}
     
-    # In production change this to real origin allowed
+    # NOTE: When deploy to remote envioremente we need to change the allowed origins
     def cors():
         cherrypy.response.headers["Access-Control-Allow-Origin"] = "*"
         if cherrypy.request.method == "OPTIONS":
@@ -44,26 +47,15 @@ class ApiServer(object):
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     def index(self):
-        return "Enchufate x Genobank.io API"
-    
-    @cherrypy.expose
-    @cherrypy.config(**{"tools.CORS.on": True})
-    @cherrypy.tools.allow(methods=["POST"])
-    @cherrypy.tools.json_out()
-    @cherrypy.tools.json_in()
-    def create_certificate(self):
-        try:
-            body = cherrypy.request.json
-            mnemonic = 'wrong outside clever wagon father insane boy junk punch duck drift cupboard'
-            university_code = 41
-            certificate_url = self.certificate_generator.generate(
-                permittee_mnemonic=mnemonic,
-                university_code=university_code,
-                certificate_metadata=body
-            )
-            return {"certificate_link": certificate_url}
-        except:
-            raise
+        return json.dumps({
+            "api": "Enchufate x Genobank.io API",
+            "version": "2.0",
+            "endpoints": {
+                "certificates": "/certificates/[create|delete|get|list]",
+                "institutions": "/institutions/[create|delete|update|list]",
+                "students": "/students/[create|delete|update|get|list]"
+            }
+        })
 
 
 class AppServerManager(object):

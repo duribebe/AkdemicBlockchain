@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 class CertificateGenerator:
     def __init__(self, network_str):
+        print("\n selected network:", network_str)
         self.network = self.select_network(network_str)
 
     def select_network (self, network_str):
