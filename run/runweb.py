@@ -23,7 +23,7 @@ class ApiServer(object):
 
     _cp_config = {"error_page.default": jsonify_error}
     
-    # In production change this to real origin allowed
+    # NOTE: When deploy to remote envioremente we need to change the allowed origins
     def cors():
         cherrypy.response.headers["Access-Control-Allow-Origin"] = "*"
         if cherrypy.request.method == "OPTIONS":

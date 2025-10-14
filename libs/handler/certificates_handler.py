@@ -21,6 +21,7 @@ class CertificatesHandler(BaseHandler):
     @cherrypy.tools.json_out()
     @cherrypy.tools.json_in()
     def create(self):
+        # NOTE: To build the certificate it need to validate a .cert and a passworkt to decrypy the secret key
         try:
             certificate_metadata = self.get_request_body()
             university_code = 41
