@@ -20,3 +20,6 @@ class InstitutionsHandler(BaseHandler):
         except Exception as e:
             return self.error_response(f"Error creating certificate: {str(e)}", 500)
         
+    # to create a new institution we need to create an encrypted password and a .cer file to encrypy the secret key
+
+        

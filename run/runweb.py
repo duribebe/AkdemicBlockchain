@@ -5,11 +5,13 @@ import os
 from dotenv import load_dotenv
 from libs.handler.certificates_handler import CertificatesHandler
 from libs.handler.institutions_handler import InstitutionsHandler
+from libs.handler.students_handler import StudentsHandler
 
 class ApiServer(object):
     def __init__(self):
         self.certificates = CertificatesHandler(os.getenv("NETWORK"))
         self.institutions = InstitutionsHandler()
+        self.students = StudentsHandler()
 
     def jsonify_error(status, message, traceback, version):
         return json.dumps(

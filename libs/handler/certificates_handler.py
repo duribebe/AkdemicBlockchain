@@ -1,6 +1,7 @@
 import cherrypy
 from .base_handler import BaseHandler
 from libs.service import certificate_service
+from libs.service import institution_service
 
 from model.network import Network
 from model.permittee_representations import PermitteeRepresentations
@@ -12,6 +13,7 @@ class CertificatesHandler(BaseHandler):
     def __init__(self, selected_network):
         self.network = self.select_network(selected_network)
         self.certificate_service = certificate_service.CertificateService()
+        self.institution_service = institution_service.InstitutionService()
     
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
@@ -21,8 +23,9 @@ class CertificatesHandler(BaseHandler):
     def create(self):
         try:
             certificate_metadata = self.get_request_body()
-            mnemonic = 'wrong outside clever wagon father insane boy junk punch duck drift cupboard'
             university_code = 41
+            institution = self.institution_service.fetch_one({"code":str(university_code)})
+            mnemonic = institution.get("mnemonic", None)
             certificate_url = self.generate(
                 permittee_mnemonic=mnemonic,
                 university_code=university_code,
