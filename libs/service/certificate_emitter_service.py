@@ -1,0 +1,25 @@
+from libs.dao.certificate_emitter_dao import CertificateEmitterDAO
+
+class CertificateEmitterService:
+    def __init__(self):
+        self.certificate_emitter_dao = CertificateEmitterDAO()
+
+    def add_permittee(self, permittee_address):
+        return self.certificate_emitter_dao.add_permittee(permittee_address)
+    
+    def emit_proof_for(self, address_permittee, proof, signature):
+        return self.certificate_emitter_dao.emit_proof_for(
+            address_permittee,
+            proof,
+            signature
+        )
+    
+    def get_last_nonce(self, permittee_address):
+        return self.certificate_emitter_dao.get_last_nonce(permittee_address)
+
+
+    def generate_platform_signature(self, permittee_signature, timestamp):
+        return self.certificate_emitter_dao.generate_platform_signature(permittee_signature, timestamp)
+    
+    def hex_to_bytes(self, value):
+        return self.certificate_emitter_dao.hex_to_bytes(value)

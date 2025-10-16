@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.20;
+
+/**
+ * @title CertificateEmitter
+ * @dev Gasless certificate emission via meta-transactions
+ */
+contract CertificateEmitter {
+    
+    enum Status { ACTIVE, REVOKED }
+    
+    struct Certificate {
+        address permittee;
+        Status status;
+        uint256 issuedAt;
+    }
+    
+    mapping(bytes32 => Certificate) public certificates;
+    mapping(address => bool) public permittees;
+    mapping(bytes32 => bool) public usedNonces;
+    address public owner;
+    
+    event Proof(bytes32 indexed id, address indexed permittee, string proof, Status status);
+    event PermitteeAdded(address indexed permittee);
+    event PermitteeRevoked(address indexed permittee);
+    
+    modifier onlyOwner() { require(msg.sender == owner, "Not owner"); _; }
+    
+    constructor() {
+        owner = msg.sender;
+        permittees[msg.sender] = true;
+    }
+    
+    function addPermittee(address _permittee) external onlyOwner {
+        require(!permittees[_permittee], "Already permittee");
+        permittees[_permittee] = true;
+        emit PermitteeAdded(_permittee);
+    }
+    
+    function revokePermittee(address _permittee) external onlyOwner {
+        require(permittees[_permittee] && _permittee != owner, "Cannot revoke");
+        permittees[_permittee] = false;
+        emit PermitteeRevoked(_permittee);
+    }
+    
+    function emitProofFor(
+        address _permittee,
+        string calldata _proof,
+        uint256 _nonce,
+        bytes calldata _signature
+    ) external onlyOwner returns (bytes32) {
+        _validateMetaTx(_permittee, _proof, _nonce, _signature, false);
+        return _createCertificate(_permittee, _proof);
+    }
+    
+    function revokeFor(
+        address _permittee,
+        bytes32 _id,
+        uint256 _nonce,
+        bytes calldata _signature
+    ) external onlyOwner {
+        _validateMetaTx(_permittee, _id, _nonce, _signature, true);
+        _revokeCertificate(_permittee, _id);
+    }
+    
+    function emitProof(string calldata _proof) external returns (bytes32) {
+        require(permittees[msg.sender], "Not permittee");
+        return _createCertificate(msg.sender, _proof);
+    }
+    
+    function revoke(bytes32 _id) external {
+        require(permittees[msg.sender], "Not permittee");
+        _revokeCertificate(msg.sender, _id);
+    }
+    
+    function isActive(bytes32 _id) external view returns (bool) {
+        return certificates[_id].status == Status.ACTIVE;
+    }
+    
+    function isPermittee(address _addr) external view returns (bool) {
+        return permittees[_addr];
+    }
+    
+    function _validateMetaTx(
+        address _permittee,
+        bytes32 _data,
+        uint256 _nonce,
+        bytes calldata _signature,
+        bool _isRevoke
+    ) private {
+        require(permittees[_permittee], "Not permittee");
+        bytes32 nonceHash = keccak256(abi.encodePacked(_nonce));
+        require(!usedNonces[nonceHash], "Nonce used");
+        
+        bytes32 hash = keccak256(abi.encodePacked(address(this), _data, _nonce));
+        bytes32 message = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
+        require(_recover(message, _signature) == _permittee, "Invalid signature");
+        
+        usedNonces[nonceHash] = true;
+    }
+    
+    function _validateMetaTx(
+        address _permittee,
+        string calldata _proof,
+        uint256 _nonce,
+        bytes calldata _signature,
+        bool _isRevoke
+    ) private {
+        require(permittees[_permittee], "Not permittee");
+        bytes32 nonceHash = keccak256(abi.encodePacked(_nonce));
+        require(!usedNonces[nonceHash], "Nonce used");
+        
+        bytes32 hash = keccak256(abi.encodePacked(address(this), _proof, _nonce));
+        bytes32 message = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
+        require(_recover(message, _signature) == _permittee, "Invalid signature");
+        
+        usedNonces[nonceHash] = true;
+    }
+    
+    function _createCertificate(address _permittee, string calldata _proof) private returns (bytes32) {
+        bytes32 id = keccak256(abi.encodePacked(_proof, _permittee, block.timestamp));
+        require(certificates[id].issuedAt == 0, "Exists");
+        
+        certificates[id] = Certificate(_permittee, Status.ACTIVE, block.timestamp);
+        emit Proof(id, _permittee, _proof, Status.ACTIVE);
+        return id;
+    }
+    
+    function _revokeCertificate(address _permittee, bytes32 _id) private {
+        Certificate storage cert = certificates[_id];
+        require(cert.permittee == _permittee && cert.status == Status.ACTIVE, "Cannot revoke");
+        
+        cert.status = Status.REVOKED;
+        emit Proof(_id, _permittee, "", Status.REVOKED);
+    }
+    
+    function _recover(bytes32 _hash, bytes memory _sig) private pure returns (address) {
+        require(_sig.length == 65, "Invalid length");
+        
+        bytes32 r;
+        bytes32 s;
+        uint8 v;
+        
+        assembly {
+            r := mload(add(_sig, 32))
+            s := mload(add(_sig, 64))
+            v := byte(0, mload(add(_sig, 96)))
+        }
+        
+        if (v < 27) v += 27;
+        return ecrecover(_hash, v, r, s);
+    }
+}

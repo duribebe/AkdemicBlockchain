@@ -1,3 +1,6 @@
+# NOTE: we need to delete f=thi file it was udes for testing only
+
+
 from model.network import Network
 from model.permittee_representations import PermitteeRepresentations
 from cryptography.permittee_signer import PermitteeSigner
