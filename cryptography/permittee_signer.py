@@ -12,7 +12,6 @@ class PermitteeSigner:
         self.permittee_id = permittee_id
         self.signature = None
 
-
     def sign(self, representations) -> bytes:
         message_str = representations.get_full_serialization()
         eth_message = encode_defunct(text=message_str)
