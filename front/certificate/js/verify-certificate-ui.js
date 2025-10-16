@@ -226,6 +226,7 @@ async function verifyData() {
   // additional check could be if this address has a permittee token directly on blockchain.
 
   const address = getGenoBankioAddressFromSignature(data);
+  console.log("address", address)
   if (!address && errors.length == 0) {
     errors.push(`<span class="localized en"><span class="text-danger"><i class="fa fa-times"></i> Certificate signature invalid.</span></span>`);
     errors.push(`<span class="localized zh"> <span class="text-danger"><i class="fa fa-times"></i>证书签名无效。</span></span>`);

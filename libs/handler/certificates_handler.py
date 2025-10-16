@@ -78,13 +78,14 @@ class CertificatesHandler(BaseHandler):
         )
         signature = signer.sign(representations)
 
-        # certificate_url = self.notarize_certificate(signer, signature, representations)
-        # print(certificate_url)
+        certificate_url = self.notarize_certificate(signer, signature, representations)
+        print(certificate_url)
        
-        platform = Platform(self.network, signer)
-        certificate = platform.notarize(representations, signature)
+        # platform = Platform(self.network, signer)
+        # certificate = platform.notarize(representations, signature)
+        # print(certificate.to_url())
 
-        print(certificate.to_url())
+
         # return certificate.to_url()
 
 
@@ -95,14 +96,14 @@ class CertificatesHandler(BaseHandler):
         signature,
         representations
     ):
-        nonce = self.certificate_emitter_service.get_last_nonce(signer.address)
+        nonce = self.certificate_emitter_service.get_last_nonce(signer.account.address)
         meta_tx_signature = signer.sign_meta_transaction(
             os.getenv("EMITTER_SM_ADDRESS"),
             representations.get_full_serialization(), 
             nonce
         )
         notarized_proof = self.certificate_emitter_service.emit_proof_for(
-            signer.address,
+            signer.account.address,
             representations.get_full_serialization(),
             meta_tx_signature
         )
