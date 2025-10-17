@@ -74,6 +74,11 @@ async function decodeCertificateUriData(data, taxonomy) {
           claim: getClaim(serialization),
           permitteeSerial: values[0]
         };
+
+
+        console.log("NotarizedCertificate, permitteeRepresentation: ", permitteeRepresentation)
+        console.log("NotarizedCertificate, permitteeSignature: ", permitteeSignature)
+        console.log("NotarizedCertificate, platformData: ", platformData)
         const certificate = new window.$genobank.NotarizedCertificate(permitteeRepresentation, permitteeSignature, platformData);
         return certificate;
       }
@@ -99,9 +104,13 @@ function getPermitteeAddressFromSignature(data) {
 function getGenoBankioAddressFromSignature(data) {
   try {
     const serializedData = data.getPlatformFullSerialization();
+    console.log("serializedData", serializedData)
     const msgHash = ethers.utils.hashMessage(serializedData);
     const msgHashBytes = ethers.utils.arrayify(msgHash);
+    console.log("data.platformData.signature", data.platformData.signature)
     const pubKey = ethers.utils.recoverPublicKey(msgHashBytes, data.platformData.signature);
+    console.log("pubKey", pubKey)
+
     return ethers.utils.computeAddress(pubKey);
   } catch (e) {
     console.log(e);

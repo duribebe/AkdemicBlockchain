@@ -18,8 +18,13 @@ class CertificateEmitterService:
         return self.certificate_emitter_dao.get_last_nonce(permittee_address)
 
 
-    def generate_platform_signature(self, permittee_signature, timestamp):
-        return self.certificate_emitter_dao.generate_platform_signature(permittee_signature, timestamp)
+    # def generate_platform_signature(self, permittee_signature):
+    #     return self.certificate_emitter_dao.generate_platform_signature(permittee_signature)
+
+
+    
+    def generate_platform_signature(self, permittee_signature):
+        return self.certificate_emitter_dao.generate_platform_signature(permittee_signature)
     
     def hex_to_bytes(self, value):
         return self.certificate_emitter_dao.hex_to_bytes(value)

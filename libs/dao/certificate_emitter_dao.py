@@ -1,9 +1,10 @@
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from web3 import HTTPProvider, Web3
 from web3.middleware import ExtraDataToPOAMiddleware
 from eth_account.messages import encode_defunct
+from eth_utils import keccak
 from libs.utils.web3_transaction_executor import Web3TransactionExecutor
 
 
@@ -52,20 +53,28 @@ class CertificateEmitterDAO:
             self.emitter_sm.events.Proof().process_receipt
         )
     
-    def generate_platform_signature(
-        self, 
-        permittee_signature: bytes, 
-        timestamp: datetime,
-    ) -> bytes:
-        permittee_sig_hex = "0x" + permittee_signature.hex()
-        timestamp_iso = timestamp.isoformat().replace("+00:00", "Z")
-        
-        data = f"{os.getenv('NAMESPACE')}.certificates.v1.platform-certification|{permittee_sig_hex}|{timestamp_iso}"
-        
+    # def generate_platform_signature(self, permittee_signature: str) -> tuple[bytes, str, datetime]:
+    #     timestamp = datetime.now(timezone.utc)
+    #     timestamp_iso = timestamp.isoformat().replace("+00:00", "Z")
+    #     data = f"{os.getenv('NAMESPACE')}.certificates.v1.platform-certification|{permittee_signature}|{timestamp_iso}"
+    #     eth_message = encode_defunct(text=data)
+    #     signed = self.executor_account.sign_message(eth_message)
+    #     return (signed.signature, timestamp)
+
+
+    def generate_platform_signature(self, permittee_signature: str) -> tuple[bytes, datetime]:
+        timestamp = datetime.now(timezone.utc)
+        timestamp_iso = self.parse_to_iso_string(timestamp)
+        data = f"{os.getenv('NAMESPACE')}.certificates.v1.platform-certification|{permittee_signature}|{timestamp_iso}"
         eth_message = encode_defunct(text=data)
         signed = self.executor_account.sign_message(eth_message)
-        
-        return signed.signature
+        return (signed.signature, timestamp)
+    
+
+    def parse_to_iso_string(self, dt: datetime) -> str:
+        base = dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")
+        return base[:-3] + "Z"
+
     
     @staticmethod
     def hex_to_bytes(value: str) -> bytes:

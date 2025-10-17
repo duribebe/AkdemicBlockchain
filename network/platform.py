@@ -21,7 +21,6 @@ class Platform:
         if not signature:
             raise ValueError("signature is required")
         target_url = self._join_url(self.network.api_url_base, "certificates")
-        print("\n target url: ", target_url)
         request_body = {
             "claim": "0x" + representations.get_claim().hex(),
             "signature": "0x" + signature.hex(),
@@ -65,6 +64,7 @@ class Platform:
         notarized_time = self._parse_timestamp(timestamp)
         notarized_sig_bytes = self._hex_to_bytes(genobank_signature)
         tx_hash_bytes = self._hex_to_bytes(tx_hash)
+
         return NotarizedCertificate(
             permittee_representations=representations,
             permittee_signature=signature,
