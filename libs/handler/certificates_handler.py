@@ -6,7 +6,6 @@ from model.network import Network
 from model.permittee_representations import PermitteeRepresentations
 from model.notarized_certificate import NotarizedCertificate
 from cryptography.permittee_signer import PermitteeSigner
-from network.platform import Platform
 from datetime import datetime, timezone
 import os
 class CertificatesHandler(BaseHandler):
@@ -34,11 +33,9 @@ class CertificatesHandler(BaseHandler):
                 university_code=university_code,
                 certificate_metadata=certificate_metadata
             )
-            # certificate_metadata["url"] = certificate_url 
-            # self.certificate_service.create(certificate_metadata)
-            # return self.success_response({
-            #     "certificate_link": certificate_url
-            # }, "Certificate created successfully")
+            return self.success_response({
+                "certificate_link": certificate_url
+            }, "Certificate created successfully")
         except:raise
         # except Exception as e:
         #     return self.error_response(f"Error creating certificate: {str(e)}", 500)
@@ -77,19 +74,8 @@ class CertificatesHandler(BaseHandler):
             general_secretary_signature = certificate_metadata["general_secretary_signature"]
         )
         signature = signer.sign(representations)
-
-        # platform = Platform(self.network, signer)
-        # certificate = platform.notarize(representations, signature)
-        # print(certificate.to_url())
-
         certificate_url = self.notarize_certificate(signer, signature, representations)
-        print(certificate_url)
-
-       
-
-
-        # return certificate.to_url()
-
+        return certificate_url
 
 
     def notarize_certificate(
@@ -98,24 +84,25 @@ class CertificatesHandler(BaseHandler):
         signature,
         representations,
     ):
+        exist_certificate = self.certificate_service.fetch_one({"representations": representations.get_tight_serialization()})
+        if exist_certificate:
+            return exist_certificate.get("url")
+
+
         nonce = self.certificate_emitter_service.get_last_nonce(signer.account.address)
-        
         platform_signature, notarized_time = self.certificate_emitter_service.generate_platform_signature(
             "0x" + signature.hex()
         )
-
         meta_tx_signature = signer.sign_meta_transaction(
             os.getenv("EMITTER_SM_ADDRESS"),
-            "0x" + platform_signature.hex(), 
+            "0x" + platform_signature.hex(),
             nonce
         )
-
         notarized_proof = self.certificate_emitter_service.emit_proof_for(
             signer.account.address,
             "0x" + platform_signature.hex(), 
             meta_tx_signature
         )
-        
         certificate = NotarizedCertificate(
             permittee_representations=representations,
             permittee_signature=signature,
@@ -123,5 +110,5 @@ class CertificatesHandler(BaseHandler):
             notarized_signature=platform_signature,
             tx_hash=notarized_proof.transaction_hash,
         )
-
+        self.certificate_service.create(certificate)
         return certificate.to_url()

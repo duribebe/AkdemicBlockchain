@@ -38,6 +38,7 @@ class CertificateDAO:
 
 
 class CertificateSchema(BaseModel):
+    representations: str
     student_code: str
     id_document_hash: str
     degree_program: str

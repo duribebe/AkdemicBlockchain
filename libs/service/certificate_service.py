@@ -1,16 +1,38 @@
 from libs.dao.certificate_dao import CertificateDAO
+from model.notarized_certificate import NotarizedCertificate
+
 
 class CertificateService:
     def __init__(self):
         self.certificate_dao = CertificateDAO()
     
-    def create(self, data):
-        if self.certificate_dao.exists({"url": data["url"]}):
-            return False
-        return self.certificate_dao.create(data)
+    def create(self, certificate: NotarizedCertificate):
+        certificate_model = self.notarized_certificate_to_model(certificate)
+        return self.certificate_dao.create(certificate_model)
+    
+    def fetch_one(self, _filter={}):
+        return self.certificate_dao.fetch_one(_filter)
     
     def get_active_certificates(self, user_id):
         return self.certificate_dao.fetch({"user_id": user_id, "status": "active"})
     
     def revoke_certificate(self, cert_id):
         return self.certificate_dao.update_one({"_id": cert_id}, {"status": "revoked"})
+
+
+    def notarized_certificate_to_model(self, certificate: NotarizedCertificate):
+        return {
+            "representations": certificate.permittee_representations.get_tight_serialization(),
+            "student_code": certificate.permittee_representations.student_code,
+            "id_document_hash": certificate.permittee_representations.id_document_hash,
+            "degree_program": certificate.permittee_representations.degree_program,
+            "emission_time": int(certificate.permittee_representations.emission_time.timestamp() * 1000),
+            "graduation_date": int(certificate.permittee_representations.graduation_date.timestamp() * 1000),
+            "diploma_number": certificate.permittee_representations.diploma_number,
+            "academic_degree": certificate.permittee_representations.academic_degree,
+            "digital_diploma_hash": certificate.permittee_representations.digital_diploma_hash,
+            "rectors_signature": certificate.permittee_representations.rectors_signature,
+            "deans_signature": certificate.permittee_representations.deans_signature,
+            "general_secretary_signature": certificate.permittee_representations.general_secretary_signature,
+            "url": certificate.to_url()
+        }
