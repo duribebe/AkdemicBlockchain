@@ -11,13 +11,14 @@ bip-utils==2.9.3
 bitarray==2.9.3
 cbor2==5.7.0
 certifi==2024.12.14
-cffi==1.17.1
+cffi==2.0.0
 charset-normalizer==3.4.1
 cheroot==10.0.1
 CherryPy==18.10.0
 ckzg==2.1.1
 coincurve==20.0.0
 crcmod==1.7
+cryptography==46.0.3
 cytoolz==0.12.3
 dnspython==2.8.0
 ecdsa==0.19.1

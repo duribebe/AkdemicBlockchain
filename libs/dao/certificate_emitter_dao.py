@@ -52,15 +52,6 @@ class CertificateEmitterDAO:
             ),
             self.emitter_sm.events.Proof().process_receipt
         )
-    
-    # def generate_platform_signature(self, permittee_signature: str) -> tuple[bytes, str, datetime]:
-    #     timestamp = datetime.now(timezone.utc)
-    #     timestamp_iso = timestamp.isoformat().replace("+00:00", "Z")
-    #     data = f"{os.getenv('NAMESPACE')}.certificates.v1.platform-certification|{permittee_signature}|{timestamp_iso}"
-    #     eth_message = encode_defunct(text=data)
-    #     signed = self.executor_account.sign_message(eth_message)
-    #     return (signed.signature, timestamp)
-
 
     def generate_platform_signature(self, permittee_signature: str) -> tuple[bytes, datetime]:
         timestamp = datetime.now(timezone.utc)

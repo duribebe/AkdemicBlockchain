@@ -16,12 +16,6 @@ class CertificateEmitterService:
     
     def get_last_nonce(self, permittee_address):
         return self.certificate_emitter_dao.get_last_nonce(permittee_address)
-
-
-    # def generate_platform_signature(self, permittee_signature):
-    #     return self.certificate_emitter_dao.generate_platform_signature(permittee_signature)
-
-
     
     def generate_platform_signature(self, permittee_signature):
         return self.certificate_emitter_dao.generate_platform_signature(permittee_signature)

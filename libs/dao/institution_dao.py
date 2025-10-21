@@ -8,7 +8,7 @@ class InstitutionDAO:
         adapter = MongoAdapter(
             url_db_connection=os.getenv("MONGO_DB_HOST"),
             database_name=os.getenv("DB_NAME"),
-            collection_name="institutions"
+            collection_name="permittees"
         )
         self.adapter = adapter
     

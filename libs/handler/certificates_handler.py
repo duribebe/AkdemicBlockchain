@@ -5,7 +5,7 @@ from libs.service import institution_service, certificate_service, certificate_e
 from model.network import Network
 from model.permittee_representations import PermitteeRepresentations
 from model.notarized_certificate import NotarizedCertificate
-from cryptography.permittee_signer import PermitteeSigner
+from signer.permittee_signer import PermitteeSigner
 from datetime import datetime, timezone
 import os
 class CertificatesHandler(BaseHandler):
