@@ -8,7 +8,7 @@ class PermitteeDAO:
         adapter = MongoAdapter(
             url_db_connection=os.getenv("MONGO_DB_HOST"),
             database_name=os.getenv("DB_NAME"),
-            collection_name="institutions"
+            collection_name="permittees"
         )
         self.adapter = adapter
     
@@ -36,9 +36,14 @@ class PermitteeDAO:
     def exists(self, _filter):
         return self.adapter.exists(_filter)
     
+    def exists_any(self, filters):
+        result = self.adapter.fetch_one({"$or": filters})
+        return result
+    
 
 class PermitteeSchema(BaseModel):
     institution_code: str
     address: str
+    tx_hash:str
     class Config:
         from_attributes = True

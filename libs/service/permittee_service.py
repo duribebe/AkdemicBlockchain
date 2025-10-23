@@ -7,6 +7,24 @@ class PermitteeService:
     def create(self, data):
         return self.permittee_dao.create(data)
     
+    # def create_if_not_exist(self, data):
+    #     existing = self.exists(data)
+    #     if existing:
+    #         if existing.get("institution_code") == data["institution_code"]:
+    #             raise ValueError("Institution already has a permittee")
+    #         else:
+    #             raise ValueError("Permittee already registered")
+    #     return self.create(data)
+    
+
+    def exists(self, data):
+        return self.permittee_dao.exists_any([
+            {"institution_code": data["institution_code"]},
+            {"address": data["address"]}
+        ])
+
+            
+    
     def fetch(self, _filter={}, skip=0, limit=0):
         return self.permittee_dao.fetch(_filter, skip, limit)
     

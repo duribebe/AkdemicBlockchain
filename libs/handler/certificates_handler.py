@@ -15,7 +15,6 @@ class CertificatesHandler(BaseHandler):
         self.institution_service = institution_service.InstitutionService()
         self.certificate_emitter_service = certificate_emitter_service.CertificateEmitterService()
 
-    
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     @cherrypy.tools.allow(methods=["POST"])
@@ -77,7 +76,6 @@ class CertificatesHandler(BaseHandler):
         certificate_url = self.notarize_certificate(signer, signature, representations)
         return certificate_url
 
-
     def notarize_certificate(
         self,
         signer,
@@ -87,8 +85,6 @@ class CertificatesHandler(BaseHandler):
         exist_certificate = self.certificate_service.fetch_one({"representations": representations.get_tight_serialization()})
         if exist_certificate:
             return exist_certificate.get("url")
-
-
         nonce = self.certificate_emitter_service.get_last_nonce(signer.account.address)
         platform_signature, notarized_time = self.certificate_emitter_service.generate_platform_signature(
             "0x" + signature.hex()
