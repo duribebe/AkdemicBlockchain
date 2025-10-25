@@ -56,6 +56,7 @@ class CertificateEmitterDAO:
     def generate_platform_signature(self, permittee_signature: str) -> tuple[bytes, datetime]:
         timestamp = datetime.now(timezone.utc)
         timestamp_iso = self.parse_to_iso_string(timestamp)
+        # timestamp_iso = "2025-10-24T23:39:40.396Z"
         data = f"{os.getenv('NAMESPACE')}.certificates.v1.platform-certification|{permittee_signature}|{timestamp_iso}"
         eth_message = encode_defunct(text=data)
         signed = self.executor_account.sign_message(eth_message)

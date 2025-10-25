@@ -22,8 +22,20 @@ class PermitteeService:
             {"institution_code": data["institution_code"]},
             {"address": data["address"]}
         ])
+    
+    def is_permittee(self, institution_code, address):
+        if not institution_code or not address:
+            return False
+        permittee = self.permittee_dao.fetch_one({
+            "institution_code": institution_code,
+            "address": address
+        })
+        return bool(permittee)
+    
+    def is_permittee_or_fail(self, institution_code, address):
+        if not self.is_permittee(institution_code, address):
+            raise ValueError(f"Permittee not found for institution '{institution_code}' and address '{address}'")
 
-            
     
     def fetch(self, _filter={}, skip=0, limit=0):
         return self.permittee_dao.fetch(_filter, skip, limit)

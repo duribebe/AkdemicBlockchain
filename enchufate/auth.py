@@ -10,9 +10,9 @@ class Auth:
                 key, value = cookie.split("=", 1)
                 cookies[key] = value
         
-        session_token = cookies.get("INTXAUTH")
+        session_token = cookies.get("DOCXAUTH")
         if not session_token:
-            raise ValueError("INTXAUTH cookie not found")
+            raise ValueError("DOCXAUTH cookie not found")
         
         institution_id = self.validate_token_with_enchufate(session_token)
         if not institution_id:
@@ -22,4 +22,4 @@ class Auth:
     
     def validate_token_with_enchufate(self, token):
         # NOTE: ENCHUFATE must implement token validation logic here. This function should query their authentication system and return the institution_id. If the token is invalid or expired, it should fail.
-        return "institution_code_sample_002"
+        return token

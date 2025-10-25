@@ -32,6 +32,36 @@ class PermitteeRepresentations:
         if self.emission_time < min_time:
             raise ValueError("Issue date is too early (before year 2000)")
 
+    @classmethod
+    def from_dict(cls, data: dict, network: object):
+        def to_datetime(val):
+            if isinstance(val, (int, float)):
+                return datetime.fromtimestamp(val / 1000, tz=timezone.utc)
+            if isinstance(val, str):
+                try:
+                    return datetime.fromisoformat(val.replace("Z", "+00:00"))
+                except Exception:
+                    pass
+            if isinstance(val, datetime):
+                return val
+            raise ValueError(f"Invalid datetime format: {val}")
+
+        return cls(
+            network=network,
+            university_code=data["university_code"],
+            student_code=data["student_code"],
+            id_document_hash=data["id_document_hash"],
+            degree_program=data["degree_program"],
+            emission_time=to_datetime(data["emission_time"]),
+            graduation_date=to_datetime(data["graduation_date"]),
+            diploma_number=data["diploma_number"],
+            academic_degree=data["academic_degree"],
+            digital_diploma_hash=data["digital_diploma_hash"],
+            rectors_signature=data["rectors_signature"],
+            deans_signature=data["deans_signature"],
+            general_secretary_signature=data["general_secretary_signature"],
+        )
+
     def get_full_serialization(self) -> str:
         iso_emission_date = self.emission_time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         iso_graduation_date = self.graduation_date.isoformat(timespec="milliseconds").replace("+00:00", "Z")

@@ -1,4 +1,3 @@
-
 import json
 import cherrypy
 import os
@@ -23,14 +22,15 @@ class ApiServer(object):
 
     _cp_config = {"error_page.default": jsonify_error}
     
-    # NOTE: When deploy to remote envioremente we need to change the allowed origins
     def cors():
-        cherrypy.response.headers["Access-Control-Allow-Origin"] = "*"
+        cherrypy.response.headers["Access-Control-Allow-Origin"] = "http://localhost:5500"
+        cherrypy.response.headers["Access-Control-Allow-Credentials"] = "true"
+        
         if cherrypy.request.method == "OPTIONS":
             cherrypy.response.headers["Access-Control-Allow-Methods"] = (
                 "GET, POST, PATCH, PUT, DELETE, OPTIONS"
             )
-            cherrypy.response.headers["Access-Control-Allow-Headers"] = "Content-type"
+            cherrypy.response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Cookie"
             cherrypy.response.status = 200
             return ""
         else:
@@ -41,8 +41,10 @@ class ApiServer(object):
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     def options(self, *args, **kwargs):
-        print("\n\n this is an options main site")
-        return 200
+        # Este maneja OPTIONS en la raíz "/"
+        print("\n\n options de base runweb\n\n ")
+
+        return ""
     
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
@@ -65,7 +67,7 @@ class AppServerManager(object):
             "/": {
                 "tools.sessions.on": True,
                 "tools.response_headers.on": True,
-                'tools.response_headers.headers': [('Content-Type', 'text/plain')],
+                'tools.response_headers.headers': [('Content-Type', 'application/json')],
                 "tools.CORS.on": True,
                 "tools.sessions.timeout": 60 * 60 * 24 * 365,
             },

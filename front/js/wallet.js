@@ -14,6 +14,17 @@ class Wallet {
         };
     }
     
+    importWallet(credentials) {
+        if (typeof credentials === 'string') {
+            if (credentials.includes(' ')) {
+                return this.loadFromMnemonic(credentials);
+            } else {
+                return this.loadFromPrivateKey(credentials);
+            }
+        }
+        throw new Error('Credentials must be a string (mnemonic phrase or private key)');
+    }
+    
     loadFromPrivateKey(privateKey) {
         this.account = new ethers.Wallet(privateKey);
         return {
@@ -33,16 +44,60 @@ class Wallet {
     
     async signMessage(message) {
         if (!this.account) {
-            throw new Error('No wallet loaded. Use loadFromPrivateKey or loadFromMnemonic first.');
+            throw new Error('No wallet loaded. Use importWallet first.');
         }
         return await this.account.signMessage(message);
     }
     
     async signTransaction(transaction) {
         if (!this.account) {
-            throw new Error('No wallet loaded. Use loadFromPrivateKey or loadFromMnemonic first.');
+            throw new Error('No wallet loaded. Use importWallet first.');
         }
         return await this.account.signTransaction(transaction);
+    }
+
+    async signRepresentationsRaw(representations) {
+        if (!this.account) {
+            throw new Error('No wallet loaded. Use importWallet first.');
+        }
+        const messageStr = representations.getFullSerialization();
+        const sigHex = await this.account.signMessage(messageStr);
+        const sigBytes = ethers.getBytes(sigHex);
+        return sigBytes;
+    }
+
+    async signRepresentationsHex(representations) {
+        if (!this.account) {
+            throw new Error('No wallet loaded. Use importWallet first.');
+        }
+        const messageStr = representations.getFullSerialization();
+        const sigHex = await this.account.signMessage(messageStr);
+        return sigHex;
+    }
+
+    bytesToHex(bytesSig) {
+        return ethers.hexlify(bytesSig);
+    }
+
+    hexToBytes(hexSig) {
+        return ethers.getBytes(hexSig);
+    }
+
+    async signMetaTransaction(contractAddress, proof, nonce) {
+        if (!this.account) {
+            throw new Error('No wallet loaded. Use importWallet first.');
+        }
+
+        const dataHash = ethers.keccak256(ethers.toUtf8Bytes(proof));
+
+        const messageHash = ethers.solidityPackedKeccak256(
+            ["address", "bytes32", "uint256"],
+            [contractAddress, dataHash, nonce]
+        );
+
+        const signatureHex = await this.account.signMessage(ethers.getBytes(messageHash));
+
+        return signatureHex;
     }
     
     getAddress() {

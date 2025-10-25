@@ -24,6 +24,7 @@ class BaseHandler:
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     def options(self, *args, **kwargs):
+        print("\n\n options de base handler\n\n ")
         return ""
     
     def get_request_body(self):
