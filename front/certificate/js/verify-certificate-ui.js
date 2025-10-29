@@ -110,7 +110,6 @@ async function showData() {
   const platformReadableTime = moment(data.platformData.timestamp.toISOString(), "YYYYMMDD T h:mm z").format('MMMM Do YYYY, hh:mm a');
   $('#platformTime').html(platformReadableTime);
 
-  const certificate = await getCertificates(data.platformData.hash);
 
   $('#universityCode').html(data.permitteeRepresentation.universityCode);
   $('#diplomaNumber').html(data.permitteeRepresentation.diplomaNumber);
@@ -134,21 +133,12 @@ async function showData() {
   `);
 
 
-
-
-
- 
+  console.log(data.platformData)
+  const certificate = await getCertificates(data.platformData.txHash); 
   let txHtml = '';
-  // const txLink = `https://rinkeby.etherscan.io/tx/${data.platformData.txHash}`;
-  // txHtml = `<a target="_blank" class="tx-primary" href="${txLink}">${txLink}</a>`;
+  const avalancheTxLink = `https://cchain.explorer.avax-test.network/tx/${certificate?.tx_hash}`;
+  txHtml = `${txHtml}<a target="_blank" class="tx-primary" href="${avalancheTxLink}">${avalancheTxLink}</a>`;
 
-  if (certificate.data && certificate.data.length > 0 && certificate.data[0].transactions && certificate.data[0].transactions.length > 1) {
-    const avalanche = certificate.data[0].transactions.find((t) => t.kind == 2);
-    if (avalanche) {
-      const avalancheTxLink = `https://cchain.explorer.avax-test.network/tx/${avalanche.hash}`;
-      txHtml = `${txHtml}<a target="_blank" class="tx-primary" href="${avalancheTxLink}">${avalancheTxLink}</a>`;
-    }
-  }
 
   $('#tx').html(txHtml);
   $('#serializedData').html(serializePermitteeAndCertificateForHtml(data));
@@ -163,36 +153,29 @@ async function loadAndShowLabData() {
   let name = `${data.permitteeRepresentation.universityCode}`;
   let logo = '';
   data['labLogo'] = '';
-  let investigator = '/';
-  const profile = await getPermitteeProfile(data.permitteeRepresentation.universityCode, 'verify');
+  let legal_representative = '/';
+  const profile = await getPermitteeProfile(data.permitteeRepresentation.universityCode);
   if (profile && !profile.errors) {
     try {
-      const profileResult = JSON.parse(profile.data.text);
-      console.log("profile result",profileResult)
-      if (profileResult.name) {
-        name = `${profileResult.name}/${data.permitteeRepresentation.universityCode}`;
+      if (profile.name) {
+        name = `${profile.name}/${data.permitteeRepresentation.universityCode}`;
       }
-      if (profileResult.logo) {
-        data['labLogo'] = profileResult.logo;
-        logo = `<img src="${profileResult.logo}" style="width: 100%; max-width: 100%;">`;
+      if (profile.logo) {
+        data['labLogo'] = profile.logo;
+        logo = `<img src="${profile.logo}" style="width: 100%; max-width: 100%;">`;
       }
-      if (profileResult.investigator) {
-        investigator = profileResult.investigator;
+      if (profile.legal_representative) {
+        legal_representative = profile.legal_representative;
       }
     } catch (e) { }
   }
-  data['labName'] = name;
-  data['labInvestigator'] = investigator;
-  // $('#laboratory').html(name);
-  $('#laboratory').html("Universidad Nacional Mayor de San Marcos");
-  
-
-  // hardcoded logo (we need to obtain it from the real University Database)
-  logo = `<img src="img/UNMSM.png" style="width: 100%; max-width: 100%;">`;
+  data['institutionName'] = name;
+  data['legalRepresentative'] = legal_representative;
+  $('#laboratory').html(name);
   $('#logo').html(logo);
-  // $('#investigator').html(investigator);
+  $('#legalRepresentative').html(legal_representative);
   // hardcoded investigator (Legal representant)
-  $('#investigator').html("Dra. Jeri Ramón Ruffner de Vega");
+  // $('#investigator').html("Dra. Jeri Ramón Ruffner de Vega");
 }
 
 async function verifyData() {
@@ -209,7 +192,7 @@ async function verifyData() {
   }
   const permittee = await getPermittee(data.permitteeSignature.permitteeSerial);
   if (permittee && !permittee.errors) {
-    if (permittee.data.owner !== addressPermittee && errors.length == 0) {
+    if (permittee.address !== addressPermittee && errors.length == 0) {
       errors.push(`<span class="localized en"> <span class="text-danger"><i class="fa fa-times"></i> Invalid laboratory signature or data.</span></span>`);
       errors.push(`<span class="localized zh"> <span class="text-danger"><i class="fa fa-times"></i> 无效的实验室签名或数据。</span></span>`);
       errors.push(`<span class="localized pt"> <span class="text-danger"><i class="fa fa-times"></i> Firma o datos de laboratorio no válidos.</span></span>`);
@@ -226,7 +209,6 @@ async function verifyData() {
   // additional check could be if this address has a permittee token directly on blockchain.
 
   const address = getGenoBankioAddressFromSignature(data);
-  console.log("address", address)
   if (!address && errors.length == 0) {
     errors.push(`<span class="localized en"><span class="text-danger"><i class="fa fa-times"></i> Certificate signature invalid.</span></span>`);
     errors.push(`<span class="localized zh"> <span class="text-danger"><i class="fa fa-times"></i>证书签名无效。</span></span>`);
@@ -325,15 +307,18 @@ async function generatePdf() {
     doc.fontSize(14).fillColor('black').text(value, 40, y + 13, { width: 330 });
   };
 
+  console.log("data", data)
+
   // Header
   doc.font(roboto);
-  // if (data.labLogo && data.labLogo !== '') {
-  //   doc.image(data.labLogo, 450, 40, { width: 120 });
-  // }
+  if (data.labLogo && data.labLogo !== '') {
+    const institutionConstLogo = await imageToBase64(data.labLogo)
+    doc.image(institutionConstLogo, 450, 40, { width: 120 });
+  }
 
   // we need to change this, because this two lines are hardcoded using the university logo
-  const institutionConstLogo = await imageToBase64("img/UNMSM.png")
-  doc.image(institutionConstLogo, 400, 40, { width: 170 });
+  // const institutionConstLogo = await imageToBase64("img/UNMSM.png")
+  // doc.image(institutionConstLogo, 400, 40, { width: 170 });
 
   const graduationTime = moment(data.permitteeRepresentation.graduationDate.toISOString())
     .format('YYYY-MM-DD HH:mm (UTC Z)');
@@ -356,10 +341,9 @@ async function generatePdf() {
   }
 
   // Información de la universidad
-  addField('Institution', "Universidad Nacional Mayor de San Marcos", 440);
-  // addField('Institution', data.labName, 440);
-  addField('Lab Director / Investigator', "Dra. Jeri Ramón Ruffner de Vega", 487);
-  // addField('Lab Director / Investigator', data.labInvestigator, 500);
+  addField('Institución / Institution', data.institutionName, 440);
+  // addField('Lab Director / Investigator', "Dra. Jeri Ramón Ruffner de Vega", 487);
+  addField('Representante Legal / Legal Representative', data.legalRepresentative, 487);
 
   // Sección de Facts
   doc.fontSize(11).fillColor('#666').text('FACTS', 40, 524);
@@ -368,16 +352,16 @@ async function generatePdf() {
   doc.font('Courier').fontSize(10);
   const factsData = [
     { color: 'gray', text: `V1=${data.getNamespace()}|` },
-    { color: '#e83e8c', text: `${data.permitteeRepresentation.patientName}|` },
-    { color: '#e83e8c', text: `${data.permitteeRepresentation.patientPassport}|` },
-    { color: '#e83e8c', text: `${data.permitteeRepresentation.idDocumentHash}` },
-    { color: 'gray', text: `=${data.permitteeRepresentation.academicDegree}` },
-    { color: '#e83e8c', text: `|${data.permitteeRepresentation.academicProgram}` },
-    { color: 'gray', text: `=${data.permitteeRepresentation.studentCode}` },
-    { color: '#e83e8c', text: `|${data.permitteeRepresentation.procedureSerial}|` },
+    { color: '#e83e8c', text: `${data.permitteeRepresentation.universityCode}|` },
+    { color: '#e83e8c', text: `${data.permitteeRepresentation.studentCode}|` },
+    { color: '#e83e8c', text: `${data.permitteeRepresentation.idDocumentHash}|`},
+    { color: '#e83e8c', text: `|${data.permitteeRepresentation.degreeProgram}|` },
+    { color: '#e83e8c', text: `${data.permitteeRepresentation.emissionDate.getTime()}` },
     { color: '#e83e8c', text: `${data.permitteeRepresentation.graduationDate.getTime()}` },
     { color: 'gray', text: `=${data.permitteeRepresentation.graduationDate.toISOString()}` },
-    { color: '#e83e8c', text: `|${data.permitteeRepresentation.universityCode}|` },
+    { color: '#e83e8c', text: `${data.permitteeRepresentation.diplomaNumber}|`},
+    { color: 'gray', text: `=${data.permitteeRepresentation.academicDegree}` },
+    { color: '#e83e8c', text: `|${data.permitteeRepresentation.digitalDiplomaHash}|` },
     { color: '#e83e8c', text: `${data.platformData.timestamp.getTime()}` },
     { color: 'gray', text: `=${data.platformData.timestamp.toISOString()}|` },
     { color: '#e83e8c', text: `${data.platformData.signature}` },

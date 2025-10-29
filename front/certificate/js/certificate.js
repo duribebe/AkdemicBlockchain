@@ -7,10 +7,8 @@
  function serializePermitteeAndCertificateForHtml(data) {
    return [
      `<span class="text-muted">V1=${data.getNamespace()}|</span>`,
-     `${data.permitteeRepresentation.university}|`,
+     `${data.permitteeRepresentation.universityCode}|`,
      `${data.permitteeRepresentation.studentCode}|`,
-    //  `${data.permitteeRepresentation.procedure.code}<span class="text-muted">=${data.permitteeRepresentation.procedure.internationalName}</span>|`,
-    //  `${data.permitteeRepresentation.procedureResult.code}<span class="text-muted">=${data.permitteeRepresentation.procedureResult.internationalName}</span>|`,
      `${data.permitteeRepresentation.idDocumentHash}|`,
      `${data.permitteeRepresentation.degreeProgram}|`,
      `${data.permitteeRepresentation.emissionDate.getTime()}<span class="text-muted">=${data.permitteeRepresentation.emissionDate.toISOString()}</span>|`,
@@ -38,8 +36,6 @@ async function decodeCertificateUriData(data, taxonomy) {
       if (values.length != 16) {
         return null;
       } else {
-        console.log(values)
-
         let network = null;
         if (window.ENV === 'main') {
           network = new window.$genobank.Network(1); // production
@@ -74,11 +70,6 @@ async function decodeCertificateUriData(data, taxonomy) {
           claim: getClaim(serialization),
           permitteeSerial: values[0]
         };
-
-
-        console.log("NotarizedCertificate, permitteeRepresentation: ", permitteeRepresentation)
-        console.log("NotarizedCertificate, permitteeSignature: ", permitteeSignature)
-        console.log("NotarizedCertificate, platformData: ", platformData)
         const certificate = new window.$genobank.NotarizedCertificate(permitteeRepresentation, permitteeSignature, platformData);
         return certificate;
       }
@@ -104,13 +95,9 @@ function getPermitteeAddressFromSignature(data) {
 function getGenoBankioAddressFromSignature(data) {
   try {
     const serializedData = data.getPlatformFullSerialization();
-    console.log("serializedData", serializedData)
     const msgHash = ethers.utils.hashMessage(serializedData);
     const msgHashBytes = ethers.utils.arrayify(msgHash);
-    console.log("data.platformData.signature", data.platformData.signature)
     const pubKey = ethers.utils.recoverPublicKey(msgHashBytes, data.platformData.signature);
-    console.log("pubKey", pubKey)
-
     return ethers.utils.computeAddress(pubKey);
   } catch (e) {
     console.log(e);

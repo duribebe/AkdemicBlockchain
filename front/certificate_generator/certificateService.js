@@ -34,7 +34,7 @@ async function createCertificate(permitteeSignature, platformSignature, serializ
 
 async function getMetaTx(permitteeSignature, message) {
     const url = new URL(`${window.ENCHUFATE_API}/certificates/get_meta_tx`);
-    url.searchParams.append("permmittee_signature", permitteeSignature);
+    url.searchParams.append("permittee_signature", permitteeSignature);
     url.searchParams.append("message", message);
     try {
         const response = await fetch(url, {

@@ -1,5 +1,5 @@
 async function registerPermittee(permitteeSignature, message) {
-    const url = `${window.ENCHUFATE_API}/institutions/create`;
+    const url = `${window.ENCHUFATE_API}/permittees/create`;
     const permittee = { 
         "permittee_signature": permitteeSignature, 
         "message": message 

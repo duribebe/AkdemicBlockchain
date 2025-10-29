@@ -51,6 +51,7 @@ class CertificateSchema(BaseModel):
     deans_signature: str
     general_secretary_signature: str
     url:str
+    tx_hash:str
     
     class Config:
         from_attributes = True

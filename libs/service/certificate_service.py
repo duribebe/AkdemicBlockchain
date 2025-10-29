@@ -34,5 +34,6 @@ class CertificateService:
             "rectors_signature": certificate.permittee_representations.rectors_signature,
             "deans_signature": certificate.permittee_representations.deans_signature,
             "general_secretary_signature": certificate.permittee_representations.general_secretary_signature,
-            "url": certificate.to_url()
+            "url": certificate.to_url(),
+            "tx_hash":"0x"+certificate.tx_hash.hex()
         }

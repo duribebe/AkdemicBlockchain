@@ -7,8 +7,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.9.0/dist/ethers.umd.min.js"></script>
     <script src="certificateService.js"></script>
-
-
 </head>
 <body class="bg-dark">
     <div class="container">
@@ -21,7 +19,6 @@
                             <div class="card-body">
                                 <h5 class="card-title mb-4">Import Wallet</h5>
                                 Import your wallet to generate certificates. Select your keystore file and enter your password.
-
                                 <div class="mb-4">
                                     <label class="form-label">Select your .keystore file</label>
                                     <input type="file" class="form-control" id="id-keystore-file">
@@ -30,21 +27,15 @@
                                     <label class="form-label">Password</label>
                                     <input type="password" class="form-control" id="id-password">
                                 </div>
-                                <div class="mb-4">
-                                    <label class="form-label">Mnemonic</label>
-                                    <input type="text" class="form-control" id="id-mnemonic">
-                                </div>
                                 <div class="d-grid">
                                     <button class="btn btn-dark btn-lg" onclick="importWallet()">Import Wallet</button>
-                                    <button class="btn btn-dark btn-lg" onclick="importFromMnemonicWallet()">Import From mnemonic</button>
                                 </div>
                             </div>
                         </div>
-
                         <div id="id-certificate-generator-workspace" style="display: none;" class="mt-4">
                             <div class="card">
                                 <div class="card-body">
-                                    <h5 class="card-title mb-4">Create CErtificate</h5>
+                                    <h5 class="card-title mb-4">Create Certificate</h5>
                                     <div class="mb-4">
                                         <strong>Wallet Address:</strong>
                                         <div class="mt-2">
@@ -76,6 +67,5 @@
     <script src="../model/permitteeRepresentations.js"></script>
     <script src="../js/wallet.js"></script>
     <script src="forms.js"></script>
-
 </body>
 </html>

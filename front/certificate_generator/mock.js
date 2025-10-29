@@ -1,8 +1,8 @@
 document.getElementById("id-certificate-metadata-textarea").value = `
 {
-    "student_code":"2025CIVIL246829001",
-    "university_code":41,
-    "id_document_hash":"a8f93b27c4e19d7f63d0e9a1b58a7c45d91c2f8b3a7d98e2c5f61a8e92b7c4d9",
+    "student_code":"2025CIVIL246810",
+    "university_code":"institution_code_sample_008",
+    "id_document_hash":"a8f93b27c4e19d7f63d0e9a1b58a7c45d91c2f8b3a7d98e2c5f61a8e92b7c4d21",
     "degree_program":"Ingeniería Informatica",
     "emission_time":1758736800000,
     "graduation_date":1558137600000,

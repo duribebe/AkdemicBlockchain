@@ -2,6 +2,8 @@ from libs.utils.database_adapter import DatabaseAdapter
 from libs.utils.mongo_adapter import MongoAdapter
 from pydantic import BaseModel
 import os
+from typing import Optional
+
 
 class InstitutionDAO:
     def __init__(self):
@@ -40,10 +42,9 @@ class InstitutionDAO:
 class InstitutionSchema(BaseModel):
     code: str
     name: str
-    rector_signature: str
-    dean_signature: str
+    logo:str
     legal_representative: str
-    seed: int
-    logo_img:str
+    rector_signature: Optional[str] = None
+    dean_signature: Optional[str] = None
     class Config:
         from_attributes = True

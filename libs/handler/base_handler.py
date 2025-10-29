@@ -1,5 +1,7 @@
 import cherrypy
 import json
+from enchufate.auth import Auth
+
 
 class BaseHandler:
     _cp_config = {
@@ -10,6 +12,8 @@ class BaseHandler:
     
     def __init__(self, service=None):
         self.service = service
+        self.enchufate_auth = Auth()
+
     
     @staticmethod
     def jsonify_error(status, message, traceback, version):
