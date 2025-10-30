@@ -56,3 +56,48 @@ class PermitteeHandler(BaseHandler):
         new_permittee["tx_hash"] = transaction_result.transaction_hash_hex
         self.permittee_service.create(new_permittee)
         return new_permittee
+    
+    # each institution can change the permittee address
+    @cherrypy.expose
+    @cherrypy.config(**{"tools.CORS.on": True})
+    @cherrypy.tools.allow(methods=["POST"])
+    @cherrypy.tools.json_out()
+    @cherrypy.tools.json_in()
+    @Auth.require_admin_token
+    def update_address(self):
+        try:
+            body = self.get_request_body()
+            institution_code = self.not_empty(body.get("institution_code"))
+            last_address = self.not_empty(body.get("last_permittee_address"))
+            new_address = self.not_empty(body.get("new_permittee_address"))
+            return self.update_permittee_address(
+                institution_code,
+                last_address,
+                new_address
+            )
+        except Exception as e:
+            return self.error_response(f"Error creating institution: {str(e)}", 500)
+    
+    def update_permittee_address(self, institution_code, last_address, new_address):
+        already_in_use = self.permittee_service.fetch_one({"address": new_address})
+        if already_in_use:
+            raise ValueError("New address already in use")
+        self.certificate_emitter_service.revoke_permittee(last_address)
+        self.certificate_emitter_service.add_permittee(new_address)
+        query_filter = {
+            "institution_code": institution_code,
+            "address": last_address
+        }
+        new_field = {"address": new_address}
+        return self.permittee_service.update_one(query_filter, new_field)
+    
+    @cherrypy.expose
+    @cherrypy.config(**{"tools.CORS.on": True})
+    @cherrypy.tools.allow(methods=["GET"])
+    @cherrypy.tools.json_out()
+    @Auth.require_admin_token
+    def get_all(self):
+        try:
+            return self.permittee_service.fetch()
+        except Exception as e:
+            return self.error_response(f"Error creating institution: {str(e)}", 500)

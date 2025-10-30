@@ -46,3 +46,12 @@ class BaseHandler:
     
     def error_response(self, message, code=400):
         raise cherrypy.HTTPError(code, message)
+    
+
+
+    def not_empty(self, value, field_name=None):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            field_msg = f"'{field_name}'" if field_name else "The field"
+            raise ValueError(f"{field_msg} cannot be empty")
+        
+        return value.strip() if isinstance(value, str) else value

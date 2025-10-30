@@ -7,6 +7,9 @@ class CertificateEmitterService:
     def add_permittee(self, permittee_address):
         return self.certificate_emitter_dao.add_permittee(permittee_address)
     
+    def revoke_permittee(self, permittee_address):
+        return self.certificate_emitter_dao.revoke_permittee(permittee_address)
+    
     def emit_proof_for(self, address_permittee, proof, signature):
         return self.certificate_emitter_dao.emit_proof_for(
             address_permittee,

@@ -40,12 +40,20 @@ class CertificateEmitterDAO:
             self.emitter_sm.functions.addPermittee(permittee),
             self.emitter_sm.events.PermitteeAdded().process_receipt
         )
+    
 
-    def emit_proof_for(self, address_permittee, proof, signature):
-        contract_nonce = self.get_last_nonce(address_permittee)
+    def revoke_permittee(self, permittee_address):
+        return self.tx_executor.execute_transaction(
+            self.emitter_sm.functions.revokePermittee(permittee_address),
+            self.emitter_sm.events.PermitteeRevoked().process_receipt
+        )
+
+
+    def emit_proof_for(self, permittee_address, proof, signature):
+        contract_nonce = self.get_last_nonce(permittee_address)
         return self.tx_executor.execute_transaction(
             self.emitter_sm.functions.emitProofFor(
-                address_permittee,
+                permittee_address,
                 proof,
                 contract_nonce,
                 signature

@@ -43,3 +43,5 @@ class PermitteeService:
     def fetch_one(self, _filter={}):
         return self.permittee_dao.fetch_one(_filter)
 
+    def update_one(self, query_filter, _fields):
+        return self.permittee_dao.update_one(query_filter, _fields)
