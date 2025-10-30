@@ -6,10 +6,13 @@ from model.permittee_representations import PermitteeRepresentations
 
 @dataclass(frozen=True)
 class NotarizedCertificate:
+    cert_id:bytes
     permittee_representations: PermitteeRepresentations
+    permittee_emisor: str
     permittee_signature: bytes
     notarized_time: datetime
     notarized_signature: bytes
+    nonce: int
     tx_hash: bytes
 
     def __post_init__(self):

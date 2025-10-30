@@ -133,10 +133,8 @@ async function showData() {
   `);
 
 
-  console.log(data.platformData)
-  const certificate = await getCertificates(data.platformData.txHash); 
   let txHtml = '';
-  const avalancheTxLink = `https://cchain.explorer.avax-test.network/tx/${certificate?.tx_hash}`;
+  const avalancheTxLink = `https://cchain.explorer.avax-test.network/tx/${data?.certificate?.tx_hash}`;
   txHtml = `${txHtml}<a target="_blank" class="tx-primary" href="${avalancheTxLink}">${avalancheTxLink}</a>`;
 
 
@@ -181,6 +179,13 @@ async function loadAndShowLabData() {
 async function verifyData() {
   const errors = [];
 
+  if (data?.certificate?.status !== 'ACTIVE'){
+    errors.push(`<span class="localized en"> <span class="text-danger"><i class="fa fa-times"></i> This certificate has been revoked.</span></span>`);
+    errors.push(`<span class="localized zh"> <span class="text-danger"><i class="fa fa-times"></i> 此证书已被撤销。</span></span>`);
+    errors.push(`<span class="localized pt"> <span class="text-danger"><i class="fa fa-times"></i> Este certificado foi revogado.</span></span>`);
+    errors.push(`<span class="localized tl"> <span class="text-danger"><i class="fa fa-times"></i> यह प्रमाणपत्र रद्द कर दिया गया है।</span></span>`);
+    errors.push(`<span class="localized es"> <span class="text-danger"><i class="fa fa-times"></i> Este certificado ha sido revocado.</span></span>`);
+  }
   // Gets permittee address.
   const addressPermittee = getPermitteeAddressFromSignature(data);
   if (!addressPermittee) {
@@ -270,6 +275,7 @@ async function loadData() {
   if (splitUrl.length == 2) {
     // console.log(splitUrl);
     data = await decodeCertificateUriData(splitUrl[1], taxonomy);
+    data["certificate"] = await getCertificates(data.platformData.txHash);
     if (!data) {
       invalidDataError();
       return false;
@@ -440,170 +446,6 @@ async function imageToBase64(url) {
     img.src = url;
   });
 }
-
-
-// async function generatePdf() {
-
-//   const logo = await toDataURL('./assets/GenoBank.io-pdf-logo.png');
-//   const labelName = await toDataURL('./assets/pdf-label-name.png');
-//   const labelPassport = await toDataURL('./assets/pdf-label-passport.png');
-//   const labelResult = await toDataURL('./assets/pdf-label-result.png');
-//   const labelTestkit = await toDataURL('./assets/pdf-label-testkit.png');
-//   const labelTime = await toDataURL('./assets/pdf-label-time.png');
-//   const labelCopyright = await toDataURL('./assets/pdf-label-copyright.png');
-//   const labelExamination = await toDataURL('./assets/pdf-label-examination.png');
-//   const labelFacts = await toDataURL('./assets/pdf-label-facts.png');
-//   const labelInvestigator = await toDataURL('./assets/pdf-label-lab-director.png');
-//   const labelLaboratory = await toDataURL('./assets/pdf-label-lab.png');
-//   const labelPlatformTime = await toDataURL('./assets/pdf-label-platform-timestamp.png');
-//   const labelMoreInformation = await toDataURL('./assets/pdf-label-more-information.png');
-//   const divider = await toDataURL('./assets/pdf-divider.png');
-//   const roboto = await toBuffer('./assets/Roboto-Regular.ttf');
-//   let demo = null;
-//   if (window.ENV === 'test') {
-//     demo = await toDataURL('./assets/demo.jpeg');
-//   }
-
-//   const doc = new PDFDocument({
-//     margins: {
-//       top: 60,
-//       bottom: 60,
-//       left: 40,
-//       right: 40,
-//     }
-//   });
-
-//   // pipe the document to a blob
-//   const stream = doc.pipe(blobStream());
-
-//   // add your content to the document here, as usual
-//   doc.font(roboto);
-//   doc.fontSize(14);
-
-//   if (data.labLogo && data.labLogo != '') {
-//     doc.image(data.labLogo, 450, 40, { width: 120 });
-//   }
-//   const procedureTime = moment(data.permitteeRepresentation.graduationDate.toISOString(), "YYYYMMDD T h:mm z").format('YYYY-MM-DD HH:mm (UTC Z)');
-//   const platformTime = moment(data.platformData.timestamp.toISOString(), "YYYYMMDD T h:mm z").format('YYYY-MM-DD HH:mm (UTC Z)');
-//   doc.image(labelName, 40, 40, { height: 10 });
-//   doc.text(data.permitteeRepresentation.patientName, 40, 53, { width: 330, height: 34 });
-
-//   doc.image(labelPassport, 40, 87, { height: 10 });
-//   doc.text(data.permitteeRepresentation.patientPassport, 40, 100, { width: 330, height: 34 });
-
-//   doc.image(labelTestkit, 40, 134, { height: 10 });
-//   doc.text(data.permitteeRepresentation.procedureSerial == '' ? '/' : data.permitteeRepresentation.procedureSerial, 40, 147, { width: 330, height: 34 });
-
-//   doc.image(labelResult, 40, 181, { height: 10 });
-//   doc.text(data.permitteeRepresentation.idDocumentHash, 40, 194, { width: 330, height: 34 });
-
-//   doc.image(labelExamination, 40, 228, { height: 10 });
-//   doc.text(data.permitteeRepresentation.academicDegree, 40, 241, { width: 330, height: 34 });
-
-//   doc.image(labelTime, 40, 275, { height: 10 });
-//   doc.text(`${procedureTime}`, 40, 288, { width: 330, height: 34 });
-
-//   doc.image(labelPlatformTime, 40, 322, { height: 20 });
-//   doc.text(`${platformTime}`, 40, 345, { width: 330, height: 34 });
-
-//   doc.image(divider, 0, 394, { height: 2 });
-//   if (demo) {
-//     doc.image(demo, 340, 200, { width:244, height: 169 });
-//   }
-//   doc.image(labelLaboratory, 40, 440, { height: 20 });
-//   doc.text(data.labName, 40, 463, { width: 380, height: 37 });
-
-//   doc.image(labelInvestigator, 40, 500, { height: 20 });
-//   doc.text(data.labInvestigator, 40, 523, { width: 380, height: 37 });
-
-//   doc.image(labelFacts, 40, 560, { height: 60 });
-  
-//   doc.font('Courier');
-//   doc.fontSize(10);
-
-//   `<span class="text-muted">V1=${data.getNamespace()}|</span>`,
-//   `${data.permitteeRepresentation.patientName}|`,
-//   `${data.permitteeRepresentation.patientPassport}|`,
-//   `${data.permitteeRepresentation.academicDegree}<span class="text-muted">=${data.permitteeRepresentation.academicDegree}</span>|`,
-//   `${data.permitteeRepresentation.idDocumentHash}<span class="text-muted">=${data.permitteeRepresentation.idDocumentHash}</span>|`,
-//   `${data.permitteeRepresentation.procedureSerial}|`,
-//   `${data.permitteeRepresentation.graduationDate.getTime()}<span class="text-muted">=${data.permitteeRepresentation.graduationDate.toISOString()}</span>|`,
-//   `${data.permitteeRepresentation.universityCode}|`,
-//   `${data.permitteeSignature.signature}|`,
-//   `${data.platformData.timestamp.getTime()}<span class="text-muted">=${data.platformData.timestamp.toISOString()}</span>|`,
-//   `${data.platformData.signature}|`,
-//   `${data.platformData.txHash}`,
-
-
-//   doc.text("", 40, 623, { width: 380, height: 130, continued: true })
-//     .fillColor('gray').text(`V1=${data.getNamespace()}|`, { continued: true })
-//     .fillColor('#e83e8c').text(`${data.permitteeRepresentation.patientName}|`, { continued: true })
-//     .fillColor('#e83e8c').text(`${data.permitteeRepresentation.patientPassport}|`, { continued: true })
-//     .fillColor('#e83e8c').text(`${data.permitteeRepresentation.idDocumentHash}`, { continued: true })
-//     .fillColor('gray').text(`=${data.permitteeRepresentation.academicDegree}`, { continued: true })
-//     .fillColor('#e83e8c').text(`|${data.permitteeRepresentation.academicProgram}`, { continued: true })
-//     .fillColor('gray').text(`=${data.permitteeRepresentation.studentCode}`, { continued: true })
-//     .fillColor('#e83e8c').text(`|${data.permitteeRepresentation.procedureSerial}|`, { continued: true })
-//     .fillColor('#e83e8c').text(`${data.permitteeRepresentation.graduationDate.getTime()}`, { continued: true })
-//     .fillColor('gray').text(`=${data.permitteeRepresentation.graduationDate.toISOString()}`, { continued: true })
-//     .fillColor('#e83e8c').text(`|${data.permitteeRepresentation.universityCode}|`, { continued: true })
-//     .fillColor('#e83e8c').text(`${data.platformData.timestamp.getTime()}`, { continued: true })
-//     .fillColor('gray').text(`=${data.platformData.timestamp.toISOString()}|`, { continued: true })
-//     .fillColor('#e83e8c').text(`${data.platformData.signature}`, { continued: true })
-//     .fillColor('#e83e8c').text(`|${data.platformData.txHash}`)
-
-//   doc.image(labelCopyright, 40, 750, { height: 10 });
-//   doc.image(logo, 450, 440, { width: 120 });
-
-//   doc.font(roboto);
-//   doc.fontSize(12);
-//   doc.fillColor('black');
-//   doc.text('Scan to verify authenticity and expiration date: ', 450, 550, { width: 120 });
-//   const qrcode = document.getElementById("qrCode")
-//   const img = qrcode.getElementsByTagName('img');
-//   doc.image(img[0].src, 450, 600, { width: 120 });
-
-//   doc.addPage();
-//   doc.image(labelMoreInformation, 40, 60, { height: 10 });
-//   doc.font(roboto);
-//   doc.fontSize(12);
-//   doc.fillColor('blue');
-//   const infoText = 'U.S. CDC Passenger Disclosure and Attestation to the United States of America';
-//   doc.text(infoText, 40, 73);
-//   const width = doc.widthOfString(infoText);
-//   const height = doc.currentLineHeight();
-//   doc.underline(40, 73, width, height, { color: 'blue' })
-//     .link(40, 73, width, height, 'https://genobank.io/certificates/more-information/us-cdc-passenger-disclosure.pdf');
-
-//   // get a blob when you're done
-//   doc.end();
-//   stream.on('finish', function () {
-//     // get a blob you can do whatever you like with
-//     const blob = stream.toBlob('application/pdf');
-//     const d = data.permitteeRepresentation.emissionDate;
-//     const datestring = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-
-//     const fileName = `${datestring} ${data.permitteeRepresentation.patientName}.pdf`;
-//     if (navigator.msSaveBlob) {
-//       // IE 10+
-//       navigator.msSaveBlob(blob, fileName);
-//     } else {
-//       const link = document.createElement('a');
-//       // Browsers that support HTML5 download attribute
-//       if (link.download !== undefined) {
-//         const url = URL.createObjectURL(blob);
-//         link.setAttribute('href', url);
-//         link.setAttribute('download', fileName);
-//         link.style.visibility = 'hidden';
-//         document.body.appendChild(link);
-//         link.click();
-//         document.body.removeChild(link);
-//       }
-//     }
-//     // const url = stream.toBlobURL('application/pdf');
-//     // $('#iframe').attr('src', url);
-//   });
-// }
 
 function getBase64(file) {
   return new Promise((resolve, reject) => {

@@ -27,11 +27,11 @@ class Auth:
     # NOTE: Enchufate must add the correct validations here
     def validate_institution_token(self, token):
         # error if wrong token, but if success, returns institution_unique_code_id
-        valid_token = bool(token)
+        valid_token = bool(token) #< ---- validate an verify if is valid
         if not valid_token:
             raise ValueError("Not a valid token")
         # here we must to connecto to the database, and get the correct institution_unique_code_id
-        institution_code = token
+        institution_code = token  #<-- here we need to get the institution unique code (this is a required value)
         return institution_code
     
     # NOTE: Enchufate must add the correct validations here

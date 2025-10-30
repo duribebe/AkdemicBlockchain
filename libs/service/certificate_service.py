@@ -13,6 +13,9 @@ class CertificateService:
     def fetch_one(self, _filter={}):
         return self.certificate_dao.fetch_one(_filter)
     
+    def fetch(self, _filter={}, skip=0, limit=0):
+        return self.certificate_dao.fetch(_filter, skip=skip, limit=limit)
+    
     def get_active_certificates(self, user_id):
         return self.certificate_dao.fetch({"user_id": user_id, "status": "active"})
     
@@ -22,8 +25,11 @@ class CertificateService:
 
     def notarized_certificate_to_model(self, certificate: NotarizedCertificate):
         return {
+            "cert_id":"0x"+certificate.cert_id.hex(),
             "representations": certificate.permittee_representations.get_tight_serialization(),
+            "permittee_emmisor":certificate.permittee_emisor,
             "student_code": certificate.permittee_representations.student_code,
+            "institution_code": certificate.permittee_representations.university_code,
             "id_document_hash": certificate.permittee_representations.id_document_hash,
             "degree_program": certificate.permittee_representations.degree_program,
             "emission_time": int(certificate.permittee_representations.emission_time.timestamp() * 1000),
@@ -35,5 +41,7 @@ class CertificateService:
             "deans_signature": certificate.permittee_representations.deans_signature,
             "general_secretary_signature": certificate.permittee_representations.general_secretary_signature,
             "url": certificate.to_url(),
+            "status":"ACTIVE",
+            "nonce": certificate.nonce,
             "tx_hash":"0x"+certificate.tx_hash.hex()
         }

@@ -1,8 +1,9 @@
-async function createCertificate(permitteeSignature, platformSignature, serializedRepresentations, metaTxSignature, representationsObject, notarizedTimeMs) {
+async function createCertificate(permitteeSignature, platformSignature, serializedRepresentations, metaTxSignature, representationsObject, notarizedTimeMs, nonce) {
     const url = `${window.ENCHUFATE_API}/certificates/create`;
     const certificate = { 
         "permittee_signature":permitteeSignature,
         "platform_signature":platformSignature,
+        "nonce":nonce,
         "serialized_representations":serializedRepresentations,
         "meta_tx_signature":metaTxSignature,
         "notarized_time_ms":notarizedTimeMs,

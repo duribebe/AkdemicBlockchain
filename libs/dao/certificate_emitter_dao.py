@@ -47,6 +47,9 @@ class CertificateEmitterDAO:
             self.emitter_sm.functions.revokePermittee(permittee_address),
             self.emitter_sm.events.PermitteeRevoked().process_receipt
         )
+    
+    # revoke certificate
+    # def revoke_certificate(self,)
 
 
     def emit_proof_for(self, permittee_address, proof, signature):

@@ -38,6 +38,8 @@ class CertificateDAO:
 
 
 class CertificateSchema(BaseModel):
+    cert_id: str
+    institution_code: str
     representations: str
     student_code: str
     id_document_hash: str
@@ -50,8 +52,11 @@ class CertificateSchema(BaseModel):
     rectors_signature: str
     deans_signature: str
     general_secretary_signature: str
-    url:str
-    tx_hash:str
+    status: str
+    url: str
+    nonce:int
+    tx_hash: str
+
     
     class Config:
         from_attributes = True

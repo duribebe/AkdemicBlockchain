@@ -66,7 +66,8 @@ async function generateCertificateHandler(){
         representations.getFullSerialization(),
         metaTxSignature,
         representationsObject,
-        metaTx?.notarized_time_ms
+        metaTx?.notarized_time_ms,
+        metaTx?.nonce
     )
 }
 
