@@ -48,10 +48,17 @@ class CertificateEmitterDAO:
             self.emitter_sm.events.PermitteeRevoked().process_receipt
         )
     
-    # revoke certificate
-    # def revoke_certificate(self,)
-
-
+    def revoke(self, permittee_address, cert_id, nonce, signature):
+        return self.tx_executor.execute_transaction(
+            self.emitter_sm.functions.revokeFor(
+                permittee_address,
+                cert_id,
+                nonce,
+                signature
+            ),
+            self.emitter_sm.events.Proof().process_receipt
+        )
+    
     def emit_proof_for(self, permittee_address, proof, signature):
         contract_nonce = self.get_last_nonce(permittee_address)
         return self.tx_executor.execute_transaction(

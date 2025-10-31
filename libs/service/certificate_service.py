@@ -20,7 +20,7 @@ class CertificateService:
         return self.certificate_dao.fetch({"user_id": user_id, "status": "active"})
     
     def revoke_certificate(self, cert_id):
-        return self.certificate_dao.update_one({"_id": cert_id}, {"status": "revoked"})
+        return self.certificate_dao.update_one({"cert_id": cert_id}, {"status": "REVOKED"})
 
 
     def notarized_certificate_to_model(self, certificate: NotarizedCertificate):

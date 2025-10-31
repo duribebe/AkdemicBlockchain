@@ -57,7 +57,7 @@ class CertificatesHandler(BaseHandler):
     @cherrypy.tools.allow(methods=["GET"])
     @cherrypy.tools.json_out()
     @Auth.require_institution_token
-    def get_meta_tx(self, permittee_signature, message):
+    def get_create_certificate_meta_tx(self, permittee_signature, message):
         try:
             permittee_address = self.signature.recover_signer(permittee_signature, message)
             is_permittee = self.permittee_service.is_permittee(
@@ -153,6 +153,7 @@ class CertificatesHandler(BaseHandler):
         return certificate.to_url()
 
 
+    # NOTE: We need to define who is going to revoke the certificate, institutions only, enchufate, or both
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     @cherrypy.tools.allow(methods=["POST"])
@@ -163,8 +164,32 @@ class CertificatesHandler(BaseHandler):
         try:
             institution_code = cherrypy.request.institution_code
             body = self.get_request_body()
-            permittee_signature = body["permittee_signature"]
+            
+            self.permittee_service.is_permittee(
+                institution_code,
 
+            )
+            cert_id = body["cert_id"]
+            nonce = body["nonce"]
+            metatx_signature = body["metatx_signature"]
+            return self.revoke_certificate(
+                permittee_address,
+                cert_id,
+                nonce,
+                metatx_signature
 
+            )
         except Exception as e:
             return self.error_response(f"Error creating certificate: {str(e)}", 500)
+        
+
+
+    def revoke_certificate(self, permittee_address, cert_id, nonce, signature):
+        self.certificate_emitter_service.revoke(
+            permittee_address,
+            cert_id,
+            nonce,
+            signature
+        )
+        self.certificate_service.revoke_certificate(cert_id)
+        return {"text":"success"}
