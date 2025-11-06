@@ -2,8 +2,9 @@ const permitteeSigner = new Wallet();
 const message = "I want to proceed."
 
 let certificatesMockList
+let allCertificateUrls = [];
 
-const quantity = 1500
+const quantity = 100
 const fixedData = {
     "university_code": "institution_code_sample_009",
 };
@@ -28,7 +29,7 @@ async function importWallet() {
         document.getElementById("id-wallet-address").innerHTML = permitteeSigner.account.address
         document.getElementById("id-certificate-generator-workspace").style.display = "block";
         certificatesMockList = window.generateFixtureMetadata(quantity, fixedData);
-        document.getElementById('id-certificate-metadata-textarea').value= quantity
+        document.getElementById('id-certificate-metadata-textarea').value = quantity
         console.log(certificatesMockList)
     } catch (error) {
         alert('Wrong password or file');
@@ -36,24 +37,18 @@ async function importWallet() {
     }
 }
 
-
 async function generateCertificateHandler() {
     const start = performance.now();
     const batchSize = 300; 
     const totalCertificates = certificatesMockList.length;
     const totalBatches = Math.ceil(totalCertificates / batchSize);
-    
     console.log(`Procesando ${totalCertificates} certificados en ${totalBatches} lotes de ${batchSize}`);
-    
-    const allCertificateUrls = [];
+    allCertificateUrls = [];
     const startTotal = performance.now();
-    
     for (let i = 0; i < totalCertificates; i += batchSize) {
         const batchNumber = Math.floor(i / batchSize) + 1;
         const batch = certificatesMockList.slice(i, i + batchSize);
-        
         console.log(`\nProcesando lote ${batchNumber}/${totalBatches} (${batch.length} certificados)...`);
-        
         try {
             const certificateUrlList = await generateCertificateBatch(batch);
             allCertificateUrls.push(...certificateUrlList);
@@ -63,17 +58,14 @@ async function generateCertificateHandler() {
             console.error(`Error en lote ${batchNumber}:`, error);
         }
     }
-    
     const endTotal = performance.now();
     const totalTime = ((endTotal - startTotal) / 1000).toFixed(2);
     const avgTimePerCert = totalCertificates > 0 ? ((endTotal - startTotal) / totalCertificates).toFixed(2) : 0;
-    
     console.log(`\nProceso completado!`);
     console.log(`Total certificados: ${allCertificateUrls.length}`);
     console.log(`Tiempo total: ${totalTime} segundos`);
     console.log(`Tiempo promedio por certificado: ${avgTimePerCert} ms`);
-    
-    displayResults(allCertificateUrls);
+    displayResults(allCertificateUrls); 
     const end = performance.now(); 
     console.log(`La ejecución tardó ${end - start} milisegundos.`);
     return allCertificateUrls;
@@ -81,45 +73,30 @@ async function generateCertificateHandler() {
 
 function displayResults(certificateUrlList) {
     const resultDiv = document.getElementById("id-url-result");
-    
     if (certificateUrlList.length === 0) {
-        resultDiv.innerHTML = '<p>No se generaron certificados</p>';
+        resultDiv.innerHTML = '<p>Certificates not created</p>';
         return;
     }
-    
-    const displayLimit = 10;
-    let html = `<h3>${certificateUrlList.length} certificados generados</h3>`;
-    
-    if (certificateUrlList.length <= displayLimit) {
-        html += '<ul>';
-        certificateUrlList.forEach((url, index) => {
-            html += `<li><a href="${url}" target="_blank">Certificado ${index + 1}</a></li>`;
-        });
-        html += '</ul>';
-    } else {
-        html += `<p>Mostrando los primeros ${displayLimit} de ${certificateUrlList.length}:</p>`;
-        html += '<ul>';
-        certificateUrlList.slice(0, displayLimit).forEach((url, index) => {
-            html += `<li><a href="${url}" target="_blank">Certificado ${index + 1}</a></li>`;
-        });
-        html += '</ul>';
-        html += `<p>... y ${certificateUrlList.length - displayLimit} más</p>`;
-        html += '<button onclick="downloadAllUrls()">Descargar todos los URLs</button>';
-    }
-    
+    let html = `<h3>${certificateUrlList.length} certificates created</h3>`;
+    html += '<p>To view the URLs, download the text file.</p>';
+    html += '<button class="btn btn-success" onclick="downloadAllUrls()">Download all URLs</button>';
     resultDiv.innerHTML = html;
 }
 
 function downloadAllUrls() {
-    const resultDiv = document.getElementById("id-url-result");
-    const links = Array.from(resultDiv.querySelectorAll('a')).map(a => a.href);
-    
-    const blob = new Blob([links.join('\n')], { type: 'text/plain' });
+    const urlsToDownload = allCertificateUrls; 
+    if (urlsToDownload.length === 0) {
+        alert('No hay URLs de certificados para descargar.');
+        return;
+    }
+    const blob = new Blob([urlsToDownload.join('\n\n')], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'certificate-urls.txt';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
 }
 
@@ -136,7 +113,6 @@ async function generateCertificateBatch(certificatesList) {
         message,
         metaTx?.nonce
     );
-
     const response = await createCertificateBatch(
         permitteeSigner.bytesToHex(permitteeSignature),
         metaTxSignature,
@@ -144,10 +120,8 @@ async function generateCertificateBatch(certificatesList) {
         representationsList,
         metaTx?.nonce
     );
-
     const end = performance.now();
     console.log(`Lote procesado en ${((end - start) / 1000).toFixed(2)} segundos`);
-    
     return response?.data?.certificate_list || [];
 }
 
@@ -159,7 +133,6 @@ async function getPermitteeRepresentationsList(metadataList) {
             emission_time: new Date(metadataObject.emission_time),
             graduation_date: new Date(metadataObject.graduation_date)
         };
-        
         const representations = new PermitteeRepresentations({
             ...representationsObject,
             network: network

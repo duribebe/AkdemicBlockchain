@@ -8,6 +8,7 @@ from model.notarized_certificate import NotarizedCertificate
 from datetime import datetime, timezone
 import os
 from enchufate.auth import Auth
+from libs.job_queue import job_queue
 
 class CertificatesHandler(BaseHandler):
     def __init__(self, selected_network):
@@ -18,6 +19,7 @@ class CertificatesHandler(BaseHandler):
         self.certificate_emitter_service = certificate_emitter_service.CertificateEmitterService()
         self.permittee_service = permittee_service.PermitteeService()
         self.signature = signature.Signature()
+        self.job_queue = job_queue
 
     def select_network (self, network_str):
         if network_str == "--local":
@@ -39,7 +41,6 @@ class CertificatesHandler(BaseHandler):
         except Exception as e:
             return self.error_response(f"Error fetching institutions: {str(e)}", 500)
         
-
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     @cherrypy.tools.allow(methods=["GET"])
@@ -78,98 +79,18 @@ class CertificatesHandler(BaseHandler):
         except Exception as e:
             return self.error_response(f"Error processing request: {str(e)}", 500)
     
-
     def create_platform_signature_list(self, permittee_signature_list):
         results = [
             self.certificate_emitter_service.generate_platform_signature(p_sig)
             for p_sig in permittee_signature_list
         ]
         platform_signature_list, notarized_time_list = zip(*results) if results else ([], [])
-        
         return list(platform_signature_list), list(notarized_time_list)
     
-
-
     def get_platform_signature(self, permittee_signature):
         return self.certificate_emitter_service.generate_platform_signature(
             permittee_signature
         )
-                    
-                    
-
-    @cherrypy.expose
-    @cherrypy.config(**{"tools.CORS.on": True})
-    @cherrypy.tools.allow(methods=["POST"])
-    @cherrypy.tools.json_out()
-    @cherrypy.tools.json_in()
-    @Auth.require_institution_token
-    def create(self):
-        try:
-            body = self.get_request_body()
-            permittee_signature = body["permittee_signature"]
-            platform_signature = body["platform_signature"]
-            permittee_nonce = body["nonce"]
-            serialized_representations = body["serialized_representations"]
-            meta_tx_signature = body["meta_tx_signature"]
-            ms = body["notarized_time_ms"]
-            notarized_time = datetime.fromtimestamp(ms / 1000, tz=timezone.utc)
-            representations_object = body["representations_object"]
-            permittee_address = self.signature.recover_signer(permittee_signature, serialized_representations)
-            institution_code = cherrypy.request.institution_code
-            if institution_code != representations_object.get("university_code"):
-                raise ValueError("Error institution code wrong")
-            self.permittee_service.is_permittee_or_fail(institution_code, permittee_address)
-            representations = PermitteeRepresentations.from_dict(
-                representations_object,
-                network=self.network
-            )
-            certificate_url = self.notarize_certificate(
-                permittee_address,
-                meta_tx_signature,
-                permittee_signature,
-                representations,
-                platform_signature,
-                permittee_nonce,
-                notarized_time
-            )
-            return self.success_response({
-                "certificate_link": certificate_url
-            }, "Certificate created successfully")
-        # except: raise
-        except Exception as e:
-            return self.error_response(f"Error creating certificate: {str(e)}", 500)
-        
-    def notarize_certificate(
-        self,
-        permittee_address,
-        meta_tx_signature,
-        permittee_signature,
-        representations,
-        platform_signature,
-        nonce,
-        notarized_time
-    ):
-        exist_certificate = self.certificate_service.fetch_one({"representations": representations.get_tight_serialization()})
-        if exist_certificate:
-            return exist_certificate.get("url")
-        notarized_proof = self.certificate_emitter_service.emit_proof_for(
-            permittee_address,
-            platform_signature, 
-            meta_tx_signature
-        )
-        certificate = NotarizedCertificate(
-            cert_id=notarized_proof.events['id'],
-            permittee_representations=representations,
-            permittee_emisor=permittee_address,
-            permittee_signature=bytes.fromhex(permittee_signature[2:]) ,
-            notarized_time=notarized_time,
-            notarized_signature=bytes.fromhex(platform_signature[2:]),
-            nonce=nonce,
-            tx_hash=notarized_proof.transaction_hash,
-        )
-        self.certificate_service.create(certificate)
-        return certificate.to_url()
-    
 
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
@@ -216,9 +137,8 @@ class CertificatesHandler(BaseHandler):
             return self.success_response({
                 "certificate_list": certificate_url_list
             }, "Certificate created successfully")
-        except: raise
-        # except Exception as e:
-        #     return self.error_response(f"Error creating certificate: {str(e)}", 500)
+        except Exception as e:
+            return self.error_response(f"Error creating certificate: {str(e)}", 500)
         
     def notarize_certificate_list(
         self,
@@ -231,9 +151,6 @@ class CertificatesHandler(BaseHandler):
         nonce,
         notarized_time_list
     ):
-        # exist_certificate = self.certificate_service.fetch_one({"representations": representations.get_tight_serialization()})
-        # if exist_certificate:
-        #     return exist_certificate.get("url")
         notarized_proof = self.certificate_emitter_service.emit_proof_for_batch(
             permittee_address,
             permittee_signature_list,
