@@ -19,6 +19,7 @@ class PermitteeRepresentations:
     rectors_signature: str
     deans_signature: str
     general_secretary_signature: str
+    signature: str
 
     version_code: str = "V1"
     namespace_suffix: str = ".certificates.v1.permittee-certification"
@@ -60,6 +61,7 @@ class PermitteeRepresentations:
             rectors_signature=data["rectors_signature"],
             deans_signature=data["deans_signature"],
             general_secretary_signature=data["general_secretary_signature"],
+            signature=data["signature"],
         )
 
     def get_full_serialization(self) -> str:

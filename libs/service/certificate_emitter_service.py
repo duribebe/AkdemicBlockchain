@@ -21,6 +21,14 @@ class CertificateEmitterService:
             signature
         )
     
+    def emit_proof_for_batch(self, address_permittee, proof_list, signature_message, signature):
+        return self.certificate_emitter_dao.emit_proof_for_batch(
+            address_permittee,
+            proof_list,
+            signature_message,
+            signature
+        )
+    
     def get_last_nonce(self, permittee_address):
         return self.certificate_emitter_dao.get_last_nonce(permittee_address)
     

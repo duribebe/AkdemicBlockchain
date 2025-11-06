@@ -13,6 +13,7 @@ class PermitteeRepresentations {
         rectors_signature,
         deans_signature,
         general_secretary_signature,
+        signature,
         version_code = "V1",
         namespace_suffix = ".certificates.v1.permittee-certification"
     }) {
@@ -31,6 +32,7 @@ class PermitteeRepresentations {
         this.general_secretary_signature = general_secretary_signature;
         this.version_code = version_code;
         this.namespace_suffix = namespace_suffix;
+        this.platform_signature = null
         this._validate();
     }
 
@@ -83,6 +85,10 @@ class PermitteeRepresentations {
             this.deans_signature,
             this.general_secretary_signature
         ].join("|");
+    }
+
+    setSignature (signature){
+        this.signature = signature
     }
 
     async getClaim() {

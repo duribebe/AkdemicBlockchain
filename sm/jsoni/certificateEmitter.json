@@ -48,9 +48,9 @@
 			},
 			{
 				"indexed": false,
-				"internalType": "string",
+				"internalType": "bytes",
 				"name": "proof",
-				"type": "string"
+				"type": "bytes"
 			},
 			{
 				"indexed": false,
@@ -60,6 +60,19 @@
 			}
 		],
 		"name": "Proof",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "bytes32[]",
+				"name": "ids",
+				"type": "bytes32[]"
+			}
+		],
+		"name": "ProofList",
 		"type": "event"
 	},
 	{
@@ -107,9 +120,9 @@
 	{
 		"inputs": [
 			{
-				"internalType": "string",
+				"internalType": "bytes",
 				"name": "_proof",
-				"type": "string"
+				"type": "bytes"
 			}
 		],
 		"name": "emitProof",
@@ -131,9 +144,9 @@
 				"type": "address"
 			},
 			{
-				"internalType": "string",
+				"internalType": "bytes",
 				"name": "_proof",
-				"type": "string"
+				"type": "bytes"
 			},
 			{
 				"internalType": "uint256",
@@ -152,6 +165,45 @@
 				"internalType": "bytes32",
 				"name": "",
 				"type": "bytes32"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_permittee",
+				"type": "address"
+			},
+			{
+				"internalType": "bytes[]",
+				"name": "_proofs",
+				"type": "bytes[]"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_nonce",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "_signature_proof",
+				"type": "string"
+			},
+			{
+				"internalType": "bytes",
+				"name": "_signature",
+				"type": "bytes"
+			}
+		],
+		"name": "emitProofForBatch",
+		"outputs": [
+			{
+				"internalType": "bytes32[]",
+				"name": "",
+				"type": "bytes32[]"
 			}
 		],
 		"stateMutability": "nonpayable",

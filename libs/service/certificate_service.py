@@ -10,6 +10,10 @@ class CertificateService:
         certificate_model = self.notarized_certificate_to_model(certificate)
         return self.certificate_dao.create(certificate_model)
     
+    def create_many(self, certificates: list[NotarizedCertificate]):
+        certificates_model = [self.notarized_certificate_to_model(cert) for cert in certificates]
+        return self.certificate_dao.create_many(certificates_model)
+    
     def fetch_one(self, _filter={}):
         return self.certificate_dao.fetch_one(_filter)
     

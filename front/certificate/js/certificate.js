@@ -86,6 +86,7 @@ function getPermitteeAddressFromSignature(data) {
   try {
     const msgHashBytesPermittee = ethers.utils.arrayify(data.permitteeSignature.claim);
     const pubKeyPermittee = ethers.utils.recoverPublicKey(msgHashBytesPermittee, data.permitteeSignature.signature);
+    console.log("permittee signature:", data.permitteeRepresentation.signature)
     return ethers.utils.computeAddress(pubKeyPermittee);
   } catch (e) {
     return null;
@@ -98,6 +99,8 @@ function getGenoBankioAddressFromSignature(data) {
     const msgHash = ethers.utils.hashMessage(serializedData);
     const msgHashBytes = ethers.utils.arrayify(msgHash);
     const pubKey = ethers.utils.recoverPublicKey(msgHashBytes, data.platformData.signature);
+    console.log("platform signature:", data.platformData.signature)
+
     return ethers.utils.computeAddress(pubKey);
   } catch (e) {
     console.log(e);

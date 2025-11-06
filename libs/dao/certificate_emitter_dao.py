@@ -71,6 +71,20 @@ class CertificateEmitterDAO:
             self.emitter_sm.events.Proof().process_receipt
         )
 
+    def emit_proof_for_batch(self, permittee_address, proof_list, signature_message, signature):
+        contract_nonce = self.get_last_nonce(permittee_address)
+        return self.tx_executor.execute_transaction(
+            self.emitter_sm.functions.emitProofForBatch(
+                permittee_address,
+                proof_list,
+                contract_nonce,
+                signature_message,
+                signature
+            ),
+            self.emitter_sm.events.ProofList().process_receipt
+        )
+
+
     def generate_platform_signature(self, permittee_signature: str) -> tuple[bytes, datetime]:
         timestamp = datetime.now(timezone.utc)
         timestamp_iso = self.parse_to_iso_string(timestamp)

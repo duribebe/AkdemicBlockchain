@@ -19,6 +19,9 @@ class CertificateDAO:
     def create(self, data):
         validated_data = self.data_to_schema(data)
         return self.adapter.create(validated_data)
+    def create_many(self, data_list):
+        validated_data_list = [self.data_to_schema(data) for data in data_list]
+        return self.adapter.create_many(validated_data_list)
     
     def fetch(self, _filter={}, skip=0, limit=0):
         return self.adapter.fetch(_filter, skip=skip, limit=limit)

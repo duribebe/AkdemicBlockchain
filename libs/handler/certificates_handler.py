@@ -54,30 +54,48 @@ class CertificatesHandler(BaseHandler):
         
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
-    @cherrypy.tools.allow(methods=["GET"])
+    @cherrypy.tools.allow(methods=["POST"])
+    @cherrypy.tools.json_in()
     @cherrypy.tools.json_out()
     @Auth.require_institution_token
-    def get_create_certificate_meta_tx(self, permittee_signature, message):
+    def get_create_certificate_meta_tx(self):
         try:
-            permittee_address = self.signature.recover_signer(permittee_signature, message)
+            data = self.get_request_body()
+            permittee_address = data["permittee_address"]
             is_permittee = self.permittee_service.is_permittee(
                 cherrypy.request.institution_code,
                 permittee_address
             )
             if not is_permittee:
                 raise ValueError("Caller is not permittee")
-            platform_signature, notarized_time = self.certificate_emitter_service.generate_platform_signature(
-                permittee_signature
-            )
             nonce = self.certificate_emitter_service.get_last_nonce(permittee_address)
             return {
-                "emmitter":os.getenv("EMITTER_SM_ADDRESS"),
-                "platform_signature":"0x" + platform_signature.hex(),
-                "notarized_time_ms": int(notarized_time.timestamp() * 1000),
-                "nonce":nonce
+                "emmitter": os.getenv("EMITTER_SM_ADDRESS"),
+                "nonce": nonce
             }
+        except KeyError as e:
+            return self.error_response(f"Missing required field: {str(e)}", 400)
         except Exception as e:
-            return self.error_response(f"Error fetching institutions: {str(e)}", 500)
+            return self.error_response(f"Error processing request: {str(e)}", 500)
+    
+
+    def create_platform_signature_list(self, permittee_signature_list):
+        results = [
+            self.certificate_emitter_service.generate_platform_signature(p_sig)
+            for p_sig in permittee_signature_list
+        ]
+        platform_signature_list, notarized_time_list = zip(*results) if results else ([], [])
+        
+        return list(platform_signature_list), list(notarized_time_list)
+    
+
+
+    def get_platform_signature(self, permittee_signature):
+        return self.certificate_emitter_service.generate_platform_signature(
+            permittee_signature
+        )
+                    
+                    
 
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
@@ -151,6 +169,102 @@ class CertificatesHandler(BaseHandler):
         )
         self.certificate_service.create(certificate)
         return certificate.to_url()
+    
+
+    @cherrypy.expose
+    @cherrypy.config(**{"tools.CORS.on": True})
+    @cherrypy.tools.allow(methods=["POST"])
+    @cherrypy.tools.json_out()
+    @cherrypy.tools.json_in()
+    @Auth.require_institution_token
+    def create_batch(self):
+        try:
+            body = self.get_request_body()
+            permittee_signature = body["permittee_signature"]
+            permittee_nonce = body["nonce"]
+            meta_tx_signature = body["meta_tx_signature"]
+            signature_message = body["signature_message"]
+            representations_list = body["representations_list"]
+            permittee_address = self.signature.recover_signer(permittee_signature, os.getenv('MESSAGE'))
+            permittee_representations_list = []
+            permittee_signature_list = []
+            platform_signature_list = []
+            notarized_time_list = []
+            for representations_dict in representations_list:
+                permittee_rep = PermitteeRepresentations.from_dict(
+                    representations_dict,
+                    network=self.network
+                )
+                permittee_representations_list.append(permittee_rep)
+                p_signature = representations_dict["signature"]
+                permittee_signature_list.append(p_signature)
+                platform_signature, notarized_time = self.certificate_emitter_service.generate_platform_signature(
+                    p_signature
+                )
+                platform_signature_list.append("0x"+platform_signature.hex())
+                notarized_time_list.append(notarized_time)
+            certificate_url_list = self.notarize_certificate_list(
+                permittee_address,
+                meta_tx_signature,
+                signature_message,
+                permittee_representations_list,
+                permittee_signature_list,
+                platform_signature_list,
+                permittee_nonce,
+                notarized_time_list
+            )
+            return self.success_response({
+                "certificate_list": certificate_url_list
+            }, "Certificate created successfully")
+        except: raise
+        # except Exception as e:
+        #     return self.error_response(f"Error creating certificate: {str(e)}", 500)
+        
+    def notarize_certificate_list(
+        self,
+        permittee_address,
+        meta_tx_signature,
+        signature_message,
+        representations_list,
+        permittee_signature_list,
+        platform_signature_list,
+        nonce,
+        notarized_time_list
+    ):
+        # exist_certificate = self.certificate_service.fetch_one({"representations": representations.get_tight_serialization()})
+        # if exist_certificate:
+        #     return exist_certificate.get("url")
+        notarized_proof = self.certificate_emitter_service.emit_proof_for_batch(
+            permittee_address,
+            permittee_signature_list,
+            signature_message,
+            meta_tx_signature
+        )
+        certificates_url = []
+        notarized_certificates = []
+        for i in range(len(representations_list)):
+            notarized_certificates.append(NotarizedCertificate(
+                cert_id=notarized_proof.events.ids[i],
+                permittee_representations=representations_list[i],
+                permittee_emisor=permittee_address,
+                permittee_signature=bytes.fromhex(permittee_signature_list[i][2:]) ,
+                notarized_time=notarized_time_list[i],
+                notarized_signature=bytes.fromhex(platform_signature_list[i][2:]),
+                nonce=nonce,
+                tx_hash=notarized_proof.transaction_hash,
+            ))
+            certificates_url.append(notarized_certificates[i].to_url())
+        self.certificate_service.create_many(notarized_certificates)
+        return certificates_url
+
+
+
+
+
+
+
+
+
 
 
     # NOTE: We need to define who is going to revoke the certificate, institutions only, enchufate, or both
@@ -193,3 +307,6 @@ class CertificatesHandler(BaseHandler):
         )
         self.certificate_service.revoke_certificate(cert_id)
         return {"text":"success"}
+
+
+

@@ -179,6 +179,8 @@ async function loadAndShowLabData() {
 async function verifyData() {
   const errors = [];
 
+  console.log("data: ", data)
+
   if (data?.certificate?.status !== 'ACTIVE'){
     errors.push(`<span class="localized en"> <span class="text-danger"><i class="fa fa-times"></i> This certificate has been revoked.</span></span>`);
     errors.push(`<span class="localized zh"> <span class="text-danger"><i class="fa fa-times"></i> 此证书已被撤销。</span></span>`);
@@ -186,7 +188,6 @@ async function verifyData() {
     errors.push(`<span class="localized tl"> <span class="text-danger"><i class="fa fa-times"></i> यह प्रमाणपत्र रद्द कर दिया गया है।</span></span>`);
     errors.push(`<span class="localized es"> <span class="text-danger"><i class="fa fa-times"></i> Este certificado ha sido revocado.</span></span>`);
   }
-  // Gets permittee address.
   const addressPermittee = getPermitteeAddressFromSignature(data);
   if (!addressPermittee) {
     errors.push(`<span class="localized en"> <span class="text-danger"><i class="fa fa-times"></i> Certificate signature invalid.</span></span>`);
@@ -214,6 +215,7 @@ async function verifyData() {
   // additional check could be if this address has a permittee token directly on blockchain.
 
   const address = getGenoBankioAddressFromSignature(data);
+  console.log(address)
   if (!address && errors.length == 0) {
     errors.push(`<span class="localized en"><span class="text-danger"><i class="fa fa-times"></i> Certificate signature invalid.</span></span>`);
     errors.push(`<span class="localized zh"> <span class="text-danger"><i class="fa fa-times"></i>证书签名无效。</span></span>`);
