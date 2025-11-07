@@ -35,9 +35,9 @@ class CertificatesHandler(BaseHandler):
     @cherrypy.config(**{"tools.CORS.on": True})
     @cherrypy.tools.allow(methods=["GET"])
     @cherrypy.tools.json_out()
-    def get(self, tx_hash):
+    def get(self, certificate_id):
         try:
-            return self.certificate_service.fetch_one({"tx_hash": tx_hash})
+            return self.certificate_service.fetch_one({"cert_id": certificate_id})
         except Exception as e:
             return self.error_response(f"Error fetching institutions: {str(e)}", 500)
         

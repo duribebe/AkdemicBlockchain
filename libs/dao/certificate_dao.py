@@ -44,6 +44,9 @@ class CertificateSchema(BaseModel):
     cert_id: str
     institution_code: str
     representations: str
+    permittee_emmisor: str
+    permittee_signature: str
+    platform_signature: str
     student_code: str
     id_document_hash: str
     degree_program: str

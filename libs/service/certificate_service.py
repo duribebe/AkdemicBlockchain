@@ -32,6 +32,8 @@ class CertificateService:
             "cert_id":"0x"+certificate.cert_id.hex(),
             "representations": certificate.permittee_representations.get_tight_serialization(),
             "permittee_emmisor":certificate.permittee_emisor,
+            "permittee_signature":certificate.permittee_signature.hex(),
+            "platform_signature":certificate.notarized_signature.hex(),
             "student_code": certificate.permittee_representations.student_code,
             "institution_code": certificate.permittee_representations.university_code,
             "id_document_hash": certificate.permittee_representations.id_document_hash,

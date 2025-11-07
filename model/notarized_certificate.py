@@ -38,6 +38,7 @@ class NotarizedCertificate:
             str(int(self.notarized_time.timestamp() * 1000)),
             "0x" + self.notarized_signature.hex(),
             "0x" + self.tx_hash.hex(),
+            "0x" + self.cert_id.hex(),
         ])
 
     def get_full_serialization(self) -> str:
