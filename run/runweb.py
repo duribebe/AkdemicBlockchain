@@ -13,6 +13,7 @@ class ApiServer(object):
         self.certificates = CertificatesHandler(os.getenv("NETWORK"))
         self.institutions = InstitutionsHandler()
         self.students = StudentsHandler()
+        self.permittees = PermitteeHandler()
         
         # Parsear ALLOWED_ORIGINS una sola vez al inicializar
         origins_str = os.getenv("ALLOWED_ORIGINS", "")
