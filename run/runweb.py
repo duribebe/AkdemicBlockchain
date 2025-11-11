@@ -14,8 +14,6 @@ class ApiServer(object):
         self.institutions = InstitutionsHandler()
         self.students = StudentsHandler()
         self.permittees = PermitteeHandler()
-        
-        # Parsear ALLOWED_ORIGINS una sola vez al inicializar
         origins_str = os.getenv("ALLOWED_ORIGINS", "")
         self.allowed_origins = [origin.strip() for origin in origins_str.split(",") if origin.strip()]
 
@@ -35,12 +33,17 @@ class ApiServer(object):
         if request_origin in server.allowed_origins:
             cherrypy.response.headers["Access-Control-Allow-Origin"] = request_origin
             cherrypy.response.headers["Access-Control-Allow-Credentials"] = "true"
+            cherrypy.response.headers["Vary"] = "Origin"
         
         if cherrypy.request.method == "OPTIONS":
+            if request_origin in server.allowed_origins:
+                cherrypy.response.headers["Access-Control-Allow-Origin"] = request_origin
+                cherrypy.response.headers["Access-Control-Allow-Credentials"] = "true"
             cherrypy.response.headers["Access-Control-Allow-Methods"] = (
                 "GET, POST, PATCH, PUT, DELETE, OPTIONS"
             )
             cherrypy.response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Cookie"
+            cherrypy.response.headers["Access-Control-Max-Age"] = "86400"
             cherrypy.response.status = 200
             return ""
         else:
