@@ -6,13 +6,17 @@ from libs.handler.certificates_handler import CertificatesHandler
 from libs.handler.institutions_handler import InstitutionsHandler
 from libs.handler.students_handler import StudentsHandler
 from libs.handler.permittee_handler import PermitteeHandler
+load_dotenv()
 
 class ApiServer(object):
     def __init__(self):
         self.certificates = CertificatesHandler(os.getenv("NETWORK"))
         self.institutions = InstitutionsHandler()
         self.students = StudentsHandler()
-        self.permittees = PermitteeHandler()
+        
+        # Parsear ALLOWED_ORIGINS una sola vez al inicializar
+        origins_str = os.getenv("ALLOWED_ORIGINS", "")
+        self.allowed_origins = [origin.strip() for origin in origins_str.split(",") if origin.strip()]
 
     def jsonify_error(status, message, traceback, version):
         return json.dumps(
@@ -25,8 +29,11 @@ class ApiServer(object):
     _cp_config = {"error_page.default": jsonify_error}
     
     def cors():
-        cherrypy.response.headers["Access-Control-Allow-Origin"] = "http://localhost:5500"
-        cherrypy.response.headers["Access-Control-Allow-Credentials"] = "true"
+        request_origin = cherrypy.request.headers.get("Origin", "")
+        server = cherrypy.request.app.root
+        if request_origin in server.allowed_origins:
+            cherrypy.response.headers["Access-Control-Allow-Origin"] = request_origin
+            cherrypy.response.headers["Access-Control-Allow-Credentials"] = "true"
         
         if cherrypy.request.method == "OPTIONS":
             cherrypy.response.headers["Access-Control-Allow-Methods"] = (
@@ -43,9 +50,6 @@ class ApiServer(object):
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     def options(self, *args, **kwargs):
-        # Este maneja OPTIONS en la raíz "/"
-        print("\n\n options de base runweb\n\n ")
-
         return ""
     
     @cherrypy.expose
