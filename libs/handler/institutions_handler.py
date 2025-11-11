@@ -45,7 +45,7 @@ class InstitutionsHandler(BaseHandler):
     def setdocxauth(self):
         try:
             token = "institution_code_sample_008"
-            cookie_header = (
+            cookie_value = (
                 f"DOCXAUTH={token}; "
                 f"Domain=.duckdns.org; "
                 f"Path=/; "
@@ -54,7 +54,7 @@ class InstitutionsHandler(BaseHandler):
                 f"Secure; "
                 f"SameSite=None"
             )
-            cherrypy.response.headers.add("Set-Cookie", cookie_header)
+            cherrypy.response.headers['Set-Cookie'] = cookie_value
             return {
                 "status": "Success",
                 "message": "DOCXAUTH cookie set",
