@@ -41,6 +41,19 @@ class CertificatesHandler(BaseHandler):
         except Exception as e:
             return self.error_response(f"Error fetching institutions: {str(e)}", 500)
         
+    # @cherrypy.expose
+    # @cherrypy.config(**{"tools.CORS.on": True})
+    # @cherrypy.tools.allow(methods=["GET"])
+    # @cherrypy.tools.json_out()
+    # @Auth.require_institution_token
+    # def get_all(self):
+    #     try:
+    #         institution_code = cherrypy.request.institution_code
+    #         return self.certificate_service.fetch({"institution_code": institution_code})
+    #     except Exception as e:
+    #         return self.error_response(f"Error fetching institutions: {str(e)}", 500)
+        
+
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     @cherrypy.tools.allow(methods=["GET"])
@@ -49,7 +62,31 @@ class CertificatesHandler(BaseHandler):
     def get_all(self):
         try:
             institution_code = cherrypy.request.institution_code
-            return self.certificate_service.fetch({"institution_code": institution_code})
+            params = cherrypy.request.params
+            skip = int(params.get('skip', 0))
+            limit = int(params.get('limit', 10))
+            if skip < 0:
+                return self.error_response("El parámetro 'skip' debe ser mayor o igual a 0", 400)
+            if limit < 0:
+                return self.error_response("El parámetro 'limit' debe ser mayor o igual a 0", 400)
+            if limit > 100:
+                limit = 100
+            results = self.certificate_service.fetch(
+                {"institution_code": institution_code},
+                skip=skip,
+                limit=limit
+            )
+            return {
+                "data": results,
+                "pagination": {
+                    "skip": skip,
+                    "limit": limit,
+                    "count": len(results)
+                }
+            }
+            
+        except ValueError:
+            return self.error_response("Los parámetros 'skip' y 'limit' deben ser números enteros", 400)
         except Exception as e:
             return self.error_response(f"Error fetching institutions: {str(e)}", 500)
         
@@ -173,13 +210,6 @@ class CertificatesHandler(BaseHandler):
             certificates_url.append(notarized_certificates[i].to_url())
         self.certificate_service.create_many(notarized_certificates)
         return certificates_url
-
-
-
-
-
-
-
 
 
 
