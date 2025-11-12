@@ -30,8 +30,7 @@ class CertificateDAO:
         return self.adapter.fetch_one(_filter)
     
     def update_one(self, query_filter, _fields):
-        validated_data = self.data_to_schema(_fields)
-        return self.adapter.update_one(query_filter, validated_data)
+        return self.adapter.update_one(query_filter, _fields)
     
     def delete_one(self, _query):
         return self.adapter.delete_one(_query)

@@ -40,31 +40,18 @@ class CertificatesHandler(BaseHandler):
             return self.certificate_service.fetch_one({"cert_id": certificate_id})
         except Exception as e:
             return self.error_response(f"Error fetching institutions: {str(e)}", 500)
-        
-    # @cherrypy.expose
-    # @cherrypy.config(**{"tools.CORS.on": True})
-    # @cherrypy.tools.allow(methods=["GET"])
-    # @cherrypy.tools.json_out()
-    # @Auth.require_institution_token
-    # def get_all(self):
-    #     try:
-    #         institution_code = cherrypy.request.institution_code
-    #         return self.certificate_service.fetch({"institution_code": institution_code})
-    #     except Exception as e:
-    #         return self.error_response(f"Error fetching institutions: {str(e)}", 500)
-        
 
     @cherrypy.expose
     @cherrypy.config(**{"tools.CORS.on": True})
     @cherrypy.tools.allow(methods=["GET"])
     @cherrypy.tools.json_out()
     @Auth.require_institution_token
-    def get_all(self):
+    def get_all(self, skip=0, limit=100):
         try:
             institution_code = cherrypy.request.institution_code
-            params = cherrypy.request.params
-            skip = int(params.get('skip', 0))
-            limit = int(params.get('limit', 10))
+            # params = cherrypy.request.params
+            skip = int(skip)
+            limit = int(limit)
             if skip < 0:
                 return self.error_response("El parámetro 'skip' debe ser mayor o igual a 0", 400)
             if limit < 0:
@@ -96,7 +83,7 @@ class CertificatesHandler(BaseHandler):
     @cherrypy.tools.json_in()
     @cherrypy.tools.json_out()
     @Auth.require_institution_token
-    def get_create_certificate_meta_tx(self):
+    def get_certificate_meta_tx(self):
         try:
             data = self.get_request_body()
             permittee_address = data["permittee_address"]
@@ -108,7 +95,7 @@ class CertificatesHandler(BaseHandler):
                 raise ValueError("Caller is not permittee")
             nonce = self.certificate_emitter_service.get_last_nonce(permittee_address)
             return {
-                "emmitter": os.getenv("EMITTER_SM_ADDRESS"),
+                "emitter": os.getenv("EMITTER_SM_ADDRESS"),
                 "nonce": nonce
             }
         except KeyError as e:
@@ -225,20 +212,19 @@ class CertificatesHandler(BaseHandler):
         try:
             institution_code = cherrypy.request.institution_code
             body = self.get_request_body()
-            
+            permittee_address = body["permittee_address"]
             self.permittee_service.is_permittee(
                 institution_code,
-
+                permittee_address
             )
             cert_id = body["cert_id"]
             nonce = body["nonce"]
-            metatx_signature = body["metatx_signature"]
+            metatx_signature = body["meta_tx_signature"]
             return self.revoke_certificate(
                 permittee_address,
                 cert_id,
                 nonce,
                 metatx_signature
-
             )
         except Exception as e:
             return self.error_response(f"Error creating certificate: {str(e)}", 500)
