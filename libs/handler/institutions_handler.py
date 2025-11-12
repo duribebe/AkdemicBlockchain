@@ -46,24 +46,18 @@ class InstitutionsHandler(BaseHandler):
         try:
             token = "institution_code_sample_008"
 
-            cherrypy.response.headers["Set-Cookie"] = (
-                f"DOCXAUTH={token}; "
-                f"Domain=.duckdns.org; "
-                f"Path=/; "
-                f"Max-Age=31536000; "
-                f"HttpOnly; "
-                f"Secure; "
-                f"SameSite=None"
+            # Host-only cookie (no Domain) -> la cookie pertenecerá al host que responde (api-enchufate-staging...)
+            cookie_value = (
+                f"DOCXAUTH={token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=None"
             )
+            # o explícito:
+            # cookie_value = (
+            #     f"DOCXAUTH={token}; Domain=api-enchufate-staging.duckdns.org; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=None"
+            # )
 
-            return {
-                "status": "Success",
-                "message": "DOCXAUTH cookie set",
-                "value": token
-            }
+            cherrypy.response.headers['Set-Cookie'] = cookie_value
 
+            return {"status": "Success", "message": "DOCXAUTH cookie set on API host", "value": token}
         except Exception as e:
-            return self.error_response(
-                f"Error setting DOCXAUTH: {str(e)}", 500
-            )
+            return self.error_response(f"Error setting DOCXAUTH: {str(e)}", 500)
 
