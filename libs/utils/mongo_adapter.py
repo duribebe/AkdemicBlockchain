@@ -36,7 +36,7 @@ class MongoAdapter:
         exclude: bool = True,
         skip: int = 0,
         limit: int = 0,
-        sort: List[Tuple[str, int]] = [("createdAt", -1)],
+        sort: List[Tuple[str, int]] = [("_id", -1)],
         **kwargs
     ) -> List[Dict[str, Any]]:
         if projection:
