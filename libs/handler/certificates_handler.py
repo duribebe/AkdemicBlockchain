@@ -183,9 +183,11 @@ class CertificatesHandler(BaseHandler):
         )
         certificates_url = []
         notarized_certificates = []
+        # Ensure ids is always a list (smart contract returns single value for 1 cert, array for multiple)
+        ids_list = notarized_proof.events.ids if isinstance(notarized_proof.events.ids, list) else [notarized_proof.events.ids]
         for i in range(len(representations_list)):
             notarized_certificates.append(NotarizedCertificate(
-                cert_id=notarized_proof.events.ids[i],
+                cert_id=ids_list[i],
                 permittee_representations=representations_list[i],
                 permittee_emisor=permittee_address,
                 permittee_signature=bytes.fromhex(permittee_signature_list[i][2:]) ,
